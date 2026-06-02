@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Evaluasi PAI - SMK Brawijaya Ponorogo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            800: '#166534',
+                            900: '#064e3b',
+                            950: '#022c22',
+                        },
+                        amber: {
+                            100: '#fef3c7',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Amiri:ital,wght@0,400;0,700;1,400&family=Great+Vibes&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for Admin Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .arabic-font {
+            font-family: 'Amiri', serif;
+            direction: rtl;
+        }
+        .signature-font {
+            font-family: 'Great Vibes', cursive;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* PRINT STYLING - High Compatibility Print Engine */
+        @media print {
+            /* Sembunyikan semua elemen kecuali area sertifikat yang siap cetak */
+            header, footer, main > :not(#student-end), #student-welcome, #student-game, .no-print, #modal-passcode, #modal-alert, #modal-confirm {
+                display: none !important;
+            }
+            body {
+                background: white !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            #student-end {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                border: none !important;
+            }
+            #student-end > div.grid {
+                display: none !important; /* Sembunyikan papan peringkat saat mencetak */
+            }
+            #print-area {
+                display: block !important;
+                border: 16px double #064e3b !important;
+                box-shadow: none !important;
+                margin: 0 auto !important;
+                padding: 1.5cm !important;
+                width: 100% !important;
+                max-width: 297mm !important; /* Ukuran lebar A4 Landscape */
+                background: white !important;
+                page-break-inside: avoid;
+            }
+            #print-blocked-message {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col justify-between text-slate-800">
+
+    <!-- TOP NAVIGATION & BRANDING -->
+    <header class="bg-emerald-950 text-white shadow-md border-b-4 border-amber-500 sticky top-0 z-30 no-print">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-amber-500 text-emerald-950 p-2.5 rounded-xl font-bold text-xl shadow-inner">
+                    <i class="fa-solid fa-mosque"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight leading-tight">Misi Mukmin Sejati</h1>
+                    <p class="text-xs text-emerald-200 font-medium">SMK Brawijaya Ponorogo</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <button id="btn-to-student" onclick="switchRole('student')" class="bg-amber-500 hover:bg-amber-600 text-emerald-950 text-xs md:text-sm px-4 py-2 rounded-lg font-bold transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-graduation-cap"></i> Mode Siswa
+                </button>
+                <button id="btn-to-admin" onclick="openAdminAccessModal()" class="bg-emerald-800 hover:bg-emerald-700 text-white text-xs md:text-sm px-4 py-2 rounded-lg font-semibold transition-all flex items-center gap-2 border border-emerald-600/30">
+                    <i class="fa-solid fa-user-gear"></i> Portal Guru
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 md:py-10">
+        
+        <!-- SECTION 1: PORTAL SISWA -->
+        <section id="section-student" class="space-y-8">
+            <!-- Slide Registrasi / Selamat Datang -->
+            <div id="student-welcome" class="max-w-xl mx-auto bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden no-print">
+                <div class="bg-gradient-to-r from-emerald-900 to-emerald-800 p-8 text-center text-white relative">
+                    <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+                    <span class="bg-amber-500/20 text-amber-300 text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full border border-amber-500/30">Evaluasi PAI Kelas X</span>
+                    <h2 class="text-3xl font-extrabold mt-4 mb-2">Mari Mulai Misimu!</h2>
+                    <p class="text-sm text-emerald-100 max-w-sm mx-auto">Selesaikan bank soal 30 misi acak (Pilihan Ganda A-E, Mencocokkan, & Puzzle). Capai skor minimal **80** untuk lulus dan mendapatkan sertifikat!</p>
+                </div>
+                <div class="p-6 md:p-8 space-y-6">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Nama Lengkap Siswa</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                                    <i class="fa-solid fa-user"></i>
+                                </span>
+                                <input type="text" id="student-name" placeholder="Masukkan nama lengkap Anda" class="w-full pl-10 pr-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all font-medium text-slate-800">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Tingkat Kelas</label>
+                                <select id="student-grade" class="w-full px-3 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all font-medium bg-white">
+                                    <option value="X">Kelas X</option>
+                                    <option value="XI">Kelas XI</option>
+                                    <option value="XII">Kelas XII</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Kompetensi Keahlian</label>
+                                <select id="student-major" class="w-full px-3 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all font-medium bg-white">
+                                    <option value="TAV">Teknik Audio Video (TAV)</option>
+                                    <option value="TPm">Teknik Pemesinan (TPm)</option>
+                                    <option value="TKR">Teknik Kendaraan Ringan (TKR)</option>
+                                    <option value="MM">Multimedia (MM)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="startEvaluation()" class="w-full bg-emerald-800 hover:bg-emerald-900 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-emerald-900/10 transition-all flex items-center justify-center gap-3 text-lg">
+                        Mulai Game <i class="fa-solid fa-circle-play"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Antarmuka Permainan (Disembunyikan di awal) -->
+            <div id="student-game" class="hidden max-w-3xl mx-auto bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden no-print">
+                <!-- Header Status Permainan -->
+                <div class="bg-emerald-50 border-b border-emerald-100 p-4 md:px-6 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="bg-emerald-200 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full uppercase" id="badge-materi">Materi</span>
+                        <h3 class="font-bold text-slate-700 text-sm md:text-base" id="student-info-tag">Siswa</h3>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="text-right">
+                            <span class="block text-[10px] font-bold uppercase text-slate-400">Total Benar</span>
+                            <span class="text-lg font-bold text-emerald-800 flex items-center gap-1 justify-end">
+                                <i class="fa-solid fa-circle-check text-emerald-600"></i> 
+                                <span id="game-live-score">0</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full bg-slate-100 h-2">
+                    <div id="game-progress" class="bg-gradient-to-r from-emerald-600 to-emerald-500 h-full w-0 transition-all duration-300"></div>
+                </div>
+
+                <!-- Konten Inti Pertanyaan -->
+                <div class="p-6 md:p-8 space-y-6">
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2 text-slate-400 font-bold text-xs uppercase tracking-widest">
+                            <span id="game-question-type-label">Pertanyaan</span>
+                            <span id="game-question-num">1</span>
+                            <span>dari <span id="game-total-questions">30</span></span>
+                        </div>
+                        <div id="game-scenario-container">
+                            <!-- Diisi teks narasi dan ayat arab di Javascript -->
+                        </div>
+                    </div>
+
+                    <!-- Kontainer Pilihan Jawaban Dinamis -->
+                    <div id="game-content-container" class="space-y-4">
+                        <!-- Hold MCQ, Matching, atau Puzzle -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hasil Evaluasi / Papan Skor & Sertifikat Fisik -->
+            <div id="student-end" class="hidden space-y-8 max-w-5xl mx-auto animate-fade-in">
+                <!-- Kisi Dashboard & Leaderboard (no-print) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start no-print">
+                    <!-- Kartu Skor Kiri -->
+                    <div class="lg:col-span-4 bg-white rounded-2xl shadow-xl border border-slate-100 p-6 text-center space-y-4">
+                        <span id="result-badge" class="font-bold text-xs px-3.5 py-1.5 rounded-full uppercase border inline-block">
+                            <!-- Dinamis via JS -->
+                        </span>
+                        <div class="py-2">
+                            <span class="block text-slate-400 font-bold text-xs uppercase tracking-widest">Skor Pencapaian</span>
+                            <span class="text-6xl font-black text-emerald-800 tracking-tight" id="result-score">0</span>
+                            <span class="block text-slate-400 text-xs mt-1">Batas Minimal Kelulusan (KKM): 80</span>
+                        </div>
+                        <h3 class="font-extrabold text-lg text-slate-800" id="result-title">Gelar Keimanan</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed" id="result-desc">Deskripsi performa...</p>
+                        
+                        <div class="pt-4 border-t border-slate-100 space-y-3">
+                            <button id="btn-print-certificate" onclick="window.print()" class="w-full bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-md">
+                                <i class="fa-solid fa-print"></i> Cetak Sertifikat
+                            </button>
+                            <div id="remedial-notice" class="bg-rose-50 border border-rose-200 text-rose-800 rounded-xl p-3 text-xs font-semibold leading-relaxed hidden">
+                                <i class="fa-solid fa-circle-exclamation text-rose-600 mr-1.5"></i> Sertifikat dikunci. Nilai Anda di bawah KKM 80. Silakan ulangi kuis untuk memperbaiki nilai.
+                            </div>
+                            <button onclick="restartEvaluation()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2 border border-slate-200">
+                                <i class="fa-solid fa-rotate-right"></i> Ulangi Evaluasi
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Papan Peringkat Kanan -->
+                    <div class="lg:col-span-8 bg-white rounded-2xl shadow-xl border border-slate-100 p-6 flex flex-col">
+                        <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                            <div class="flex items-center gap-2">
+                                <span class="text-amber-500 font-bold text-lg"><i class="fa-solid fa-trophy"></i></span>
+                                <h3 class="font-bold text-slate-800 text-base md:text-lg">Papan Peringkat Kelas</h3>
+                            </div>
+                            <span class="text-xs text-slate-400 font-medium">Nilai Terbaik SMK Brawijaya</span>
+                        </div>
+                        <div class="flex-grow overflow-y-auto max-h-[290px] space-y-2.5 pr-2" id="leaderboard-list">
+                            <!-- Daftar peringkat dimuat di sini -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Template Sertifikat Area Cetak (Printable Area) -->
+                <div id="print-area" class="bg-white border-[16px] border-double border-emerald-900 p-8 md:p-14 rounded-xl shadow-2xl relative mx-auto max-w-4xl text-center">
+                    <!-- Ornamen Pojok Bingkai -->
+                    <div class="absolute top-4 left-4 text-emerald-900 opacity-25 text-3xl"><i class="fa-solid fa-clover"></i></div>
+                    <div class="absolute top-4 right-4 text-emerald-900 opacity-25 text-3xl"><i class="fa-solid fa-clover"></i></div>
+                    <div class="absolute bottom-4 left-4 text-emerald-900 opacity-25 text-3xl"><i class="fa-solid fa-clover"></i></div>
+                    <div class="absolute bottom-4 right-4 text-emerald-900 opacity-25 text-3xl"><i class="fa-solid fa-clover"></i></div>
+
+                    <div id="certificate-verified-content">
+                        <div class="space-y-6">
+                            <!-- Kop Instansi / Sekolah -->
+                            <div class="border-b-2 border-slate-200 pb-4">
+                                <h2 class="text-amber-600 font-extrabold tracking-widest text-sm uppercase">Sertifikat Kelulusan Evaluasi</h2>
+                                <h1 class="text-3xl font-black text-emerald-950 uppercase tracking-tight mt-1">SMK BRAWIJAYA PONOROGO</h1>
+                                <p class="text-xs text-slate-500 mt-1 italic">Izin Operasional No: 421.5/1220/405.08/2016 - Ponorogo, Jawa Timur</p>
+                            </div>
+
+                            <!-- Pernyataan Kepemilikan -->
+                            <div class="space-y-2">
+                                <p class="text-slate-400 text-xs tracking-wider uppercase">Diberikan Kepada Siswa Berprestasi:</p>
+                                <h2 id="cert-student-name" class="text-3xl font-bold text-slate-900 border-b border-dotted border-slate-400 pb-2 max-w-xl mx-auto italic">NAMA LENGKAP SISWA</h2>
+                                <p class="text-sm text-slate-600">
+                                    Kelas: <strong id="cert-student-class">X</strong> - Kompetensi Keahlian: <strong id="cert-student-major">Teknik Audio Video</strong>
+                                </p>
+                            </div>
+
+                            <!-- Deskripsi Kelulusan -->
+                            <div class="max-w-2xl mx-auto space-y-3 bg-emerald-50/50 p-4 rounded-xl border border-emerald-100">
+                                <p class="text-sm text-slate-700 leading-relaxed">
+                                    Dinyatakan **LULUS** dengan predikat sangat baik dalam kegiatan evaluasi pembelajaran Pendidikan Agama Islam & Budi Pekerti pada bab <strong class="text-emerald-900">Syua'bul Iman (Cabang-Cabang Iman: Cinta, Khauf, Raja', & Tawakal)</strong>.
+                                </p>
+                                <div class="flex items-center justify-center gap-2">
+                                    <span class="text-xs text-slate-500 uppercase font-bold tracking-wider">Skor Kelulusan:</span>
+                                    <span class="bg-amber-500 text-emerald-950 font-black text-lg px-4 py-1 rounded-full shadow-sm" id="cert-student-score">100 / 100</span>
+                                </div>
+                            </div>
+
+                            <!-- Tanda Tangan & Tanggal Kelulusan -->
+                            <div class="grid grid-cols-2 gap-10 pt-8 text-xs max-w-2xl mx-auto">
+                                <div>
+                                    <p class="text-slate-400">Kepala Sekolah,</p>
+                                    <div class="h-14 flex items-center justify-center">
+                                        <span class="signature-font text-3xl text-emerald-800 font-bold">Slamet Riyadi</span>
+                                    </div>
+                                    <div class="border-t border-slate-300 pt-1 font-bold text-slate-800">Slamet Riyadi, ST</div>
+                                    <p class="text-slate-400">SMK Brawijaya Ponorogo</p>
+                                </div>
+                                <div>
+                                    <p class="text-slate-400">Ponorogo, <span id="cert-date">26 Mei 2026</span></p>
+                                    <div class="h-14 flex items-center justify-center">
+                                        <span class="signature-font text-3xl text-emerald-800 font-bold">Tryan Arzaaqo Miitsaaq</span>
+                                    </div>
+                                    <div class="border-t border-slate-300 pt-1 font-bold text-slate-800">Tryan Arzaaqo Miitsaaq, S.Pd.</div>
+                                    <p class="text-slate-400">Guru Pendidikan Agama Islam</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Pesan Pemblokiran Jika Tidak Memenuhi KKM -->
+                    <div id="print-blocked-message" class="hidden text-center py-10 space-y-4">
+                        <div class="text-rose-600 text-5xl"><i class="fa-solid fa-circle-xmark"></i></div>
+                        <h2 class="text-2xl font-bold text-slate-800">Sertifikat Belum Tersedia</h2>
+                        <p class="text-slate-600 max-w-md mx-auto">Maaf, Anda tidak diizinkan mencetak sertifikat ini karena skor evaluasi Anda belum memenuhi batas minimal kelulusan (KKM: 80). Silakan selesaikan kuis kembali dan capai kualifikasi kelulusan.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: ADMIN/GURU DASHBOARD (Disembunyikan di awal) -->
+        <section id="section-admin" class="hidden space-y-8 animate-fade-in no-print">
+            <!-- Statistik Ringkas Ringkasan -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+                <div class="bg-white rounded-2xl p-5 shadow-lg border border-slate-100 flex items-center gap-4">
+                    <div class="bg-emerald-50 text-emerald-800 p-4 rounded-xl text-xl font-bold"><i class="fa-solid fa-users"></i></div>
+                    <div>
+                        <span class="block text-xs font-bold uppercase tracking-wider text-slate-400">Total Peserta</span>
+                        <span class="text-xl md:text-2xl font-black text-slate-800" id="admin-stat-total">0</span>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-lg border border-slate-100 flex items-center gap-4">
+                    <div class="bg-amber-50 text-amber-600 p-4 rounded-xl text-xl font-bold"><i class="fa-solid fa-chart-line"></i></div>
+                    <div>
+                        <span class="block text-xs font-bold uppercase tracking-wider text-slate-400">Rata-Rata Nilai</span>
+                        <span class="text-xl md:text-2xl font-black text-slate-800" id="admin-stat-avg">0</span>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-lg border border-slate-100 flex items-center gap-4">
+                    <div class="bg-blue-50 text-blue-600 p-4 rounded-xl text-xl font-bold"><i class="fa-solid fa-star"></i></div>
+                    <div>
+                        <span class="block text-xs font-bold uppercase tracking-wider text-slate-400">Skor Tertinggi</span>
+                        <span class="text-xl md:text-2xl font-black text-slate-800" id="admin-stat-highest">0</span>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-lg border border-slate-100 flex items-center gap-4">
+                    <div class="bg-rose-50 text-rose-600 p-4 rounded-xl text-xl font-bold"><i class="fa-solid fa-bullseye"></i></div>
+                    <div>
+                        <span class="block text-xs font-bold uppercase tracking-wider text-slate-400">Kategori Terbaik</span>
+                        <span class="text-sm md:text-base font-black text-slate-800" id="admin-stat-best-cat">N/A</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analitik Visual Guru -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Sebaran Gelar -->
+                <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-lg border border-slate-100 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-lg mb-1"><i class="fa-solid fa-chart-pie text-emerald-700 mr-2"></i>Sebaran Gelar Nilai</h3>
+                        <p class="text-xs text-slate-400 mb-6">Distribusi tingkat pemahaman akidah siswa</p>
+                    </div>
+                    <div class="w-full max-w-[280px] mx-auto">
+                        <canvas id="chart-scores" width="200" height="200"></canvas>
+                    </div>
+                    <div class="mt-6 space-y-1 text-xs text-slate-500">
+                        <div class="flex justify-between items-center"><span class="flex items-center gap-2"><span class="w-3 h-3 bg-emerald-700 rounded-full"></span> Lulus KKM (80-100)</span><span id="label-cnt-sejati" class="font-bold">0</span></div>
+                        <div class="flex justify-between items-center"><span class="flex items-center gap-2"><span class="w-3 h-3 bg-rose-500 rounded-full"></span> Belum Lulus (< 80)</span><span id="label-cnt-sedang" class="font-bold">0</span></div>
+                    </div>
+                </div>
+
+                <!-- Database Rekapitulasi Siswa -->
+                <div class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-lg border border-slate-100 flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-lg"><i class="fa-solid fa-database text-emerald-700 mr-2"></i>Rekapitulasi Nilai Siswa</h3>
+                                <p class="text-xs text-slate-400">Manajemen data hasil ujian PAI secara komprehensif</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="exportToCSV()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs px-3.5 py-2 rounded-xl font-bold transition-all flex items-center gap-1.5 shadow-sm">
+                                    <i class="fa-solid fa-file-excel"></i> Ekspor CSV
+                                </button>
+                                <button onclick="confirmResetData()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs px-3.5 py-2 rounded-xl font-bold transition-all flex items-center gap-1.5 shadow-sm">
+                                    <i class="fa-solid fa-trash-can"></i> Kosongkan
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Panel Penyaring Filter -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl">
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400"><i class="fa-solid fa-magnifying-glass text-xs"></i></span>
+                                <input type="text" id="filter-search" oninput="filterAdminTable()" placeholder="Cari Nama..." class="w-full pl-8 pr-3 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <select id="filter-grade" onchange="filterAdminTable()" class="px-2 py-2 text-xs border border-slate-200 rounded-lg bg-white">
+                                    <option value="">Semua Kelas</option>
+                                    <option value="X">Kelas X</option>
+                                    <option value="XI">Kelas XI</option>
+                                    <option value="XII">Kelas XII</option>
+                                </select>
+                                <select id="filter-major" onchange="filterAdminTable()" class="px-2 py-2 text-xs border border-slate-200 rounded-lg bg-white">
+                                    <option value="">Semua Jurusan</option>
+                                    <option value="TAV">TAV</option>
+                                    <option value="TPm">TPm</option>
+                                    <option value="TKR">TKR</option>
+                                    <option value="MM">MM</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Tabel Utama Database -->
+                        <div class="overflow-x-auto border border-slate-100 rounded-xl max-h-[280px]">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-100 text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+                                        <th class="p-3 pl-4">Nama Siswa</th>
+                                        <th class="p-3">Kelas/Keahlian</th>
+                                        <th class="p-3">Skor</th>
+                                        <th class="p-3 text-right pr-4">Opsi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-table-body" class="text-xs text-slate-600 divide-y divide-slate-50 font-medium">
+                                    <!-- Daftar rekapitulasi data -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 text-slate-400 py-6 text-center text-xs border-t border-slate-800 no-print">
+        <p class="font-semibold text-slate-300">Sistem Evaluasi Terintegrasi Syua'bul Iman PAI</p>
+        <p>&copy; 2026 SMK Brawijaya Ponorogo. Dikembangkan untuk efektivitas pembelajaran inovatif.</p>
+    </footer>
+
+    <!-- MODERN CUSTOM DIALOG MODALS -->
+    <!-- Modal Passcode Portal Guru -->
+    <div id="modal-passcode" class="hidden fixed inset-0 bg-slate-950/70 flex items-center justify-center z-50 p-4 backdrop-blur-sm no-print">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-100 text-center space-y-4 animate-scale-up">
+            <div class="bg-amber-100 text-amber-800 w-12 h-12 rounded-full flex items-center justify-center text-xl mx-auto"><i class="fa-solid fa-lock"></i></div>
+            <div class="space-y-1">
+                <h3 class="font-extrabold text-slate-800 text-lg">Keamanan Portal Guru</h3>
+                <p class="text-xs text-slate-400">Masukkan kode akses guru untuk membuka dashboard administratif.</p>
+            </div>
+            <input type="password" id="admin-passcode-input" placeholder="Masukkan Sandi" class="w-full px-4 py-3 border border-slate-200 rounded-xl text-center focus:ring-2 focus:ring-amber-500 outline-none text-lg tracking-widest font-bold">
+            <div class="grid grid-cols-2 gap-3 pt-2">
+                <button onclick="closeAdminAccessModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-3 rounded-xl transition-all text-xs">Batal</button>
+                <button onclick="verifyAdminPasscode()" class="bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold py-3 rounded-xl transition-all text-xs">Masuk</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Dialog Modal -->
+    <div id="modal-alert" class="hidden fixed inset-0 bg-slate-950/70 flex items-center justify-center z-50 p-4 backdrop-blur-sm no-print">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-100 text-center space-y-4 animate-scale-up">
+            <div id="alert-icon" class="w-12 h-12 rounded-full flex items-center justify-center text-xl mx-auto"></div>
+            <div class="space-y-1">
+                <h3 id="alert-title" class="font-extrabold text-slate-800 text-lg">Pesan</h3>
+                <p id="alert-message" class="text-sm text-slate-500 leading-relaxed">Isi pesan informasi.</p>
+            </div>
+            <button id="alert-btn" onclick="closeAlert()" class="w-full font-bold py-3 rounded-xl transition-all text-sm shadow-md">Mengerti</button>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Reset Dialog -->
+    <div id="modal-confirm" class="hidden fixed inset-0 bg-slate-950/70 flex items-center justify-center z-50 p-4 backdrop-blur-sm no-print">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-100 text-center space-y-4 animate-scale-up">
+            <div class="bg-rose-100 text-rose-700 w-12 h-12 rounded-full flex items-center justify-center text-xl mx-auto"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <div class="space-y-1">
+                <h3 class="font-extrabold text-slate-800 text-lg">Konfirmasi Reset</h3>
+                <p class="text-sm text-slate-500 leading-relaxed">Apakah Anda yakin ingin menghapus seluruh data nilai evaluasi? Data yang dihapus tidak bisa dikembalikan.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-2">
+                <button onclick="closeConfirm()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-3 rounded-xl transition-all text-sm">Batal</button>
+                <button onclick="executeResetData()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 rounded-xl transition-all text-sm">Ya, Hapus Semua</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AUDIO MANAGEMENT VIA WEB AUDIO API -->
+    <script>
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new AudioContext();
+            }
+        }
+
+        function playSound(type) {
+            initAudio();
+            if (!audioCtx) return;
+            
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            if (type === 'correct') {
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+                osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2); // G5
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.25);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'complete') {
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.1);
+                osc.frequency.setValueAtTime(1046.50, audioCtx.currentTime + 0.2);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.5);
+            }
+        }
+    </script>
+
+    <!-- CORE LOGIC: DATABASE SIMULATOR & APPLICATION CONTROLLER -->
+    <script>
+        const STORAGE_KEY = 'smk_brawijaya_eval_db_v5';
+        
+        function getDatabase() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            return data ? JSON.parse(data) : [];
+        }
+
+// TEPAT DI SINI: Taruh URL Web App Google Apps Script Anda
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyoBlKN2aMePocncmBXfCOK3_NRSZGNRQ3fxccpTvNDPmfXD_wjvsvzy6RlG4_jGzlt/exec";
+
+function saveToDatabase(record) {
+    // 1. Tetap simpan di browser masing-masing sebagai cadangan offline
+    const db = getDatabase();
+    db.push(record);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    
+    // 2. KIRIM SECARA ONLINE KE GOOGLE SHEETS
+    fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors", // Penting untuk menghindari error CORS lintas domain
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            name: record.name,
+            grade: record.grade,
+            major: record.major,
+            score: record.score,
+            title: record.title
+        })
+    })
+    .then(() => {
+        console.log("Data berhasil dikirim ke Google Sheets!");
+        // Perbarui tampilan lokal setelah data terkirim
+        loadLeaderboard();
+        loadAdminDashboard();
+    })
+    .catch(err => {
+        console.error("Gagal mengirim ke server pusat:", err);
+        // Tetap perbarui tampilan lokal meskipun internet mati
+        loadLeaderboard();
+        loadAdminDashboard();
+    });
+}
+        function clearAllRecords() {
+            localStorage.removeItem(STORAGE_KEY);
+            loadLeaderboard();
+            loadAdminDashboard();
+        }
+
+        const majorLabels = {
+            'TAV': 'Teknik Audio Video',
+            'TPm': 'Teknik Pemesinan',
+            'TKR': 'Teknik Kendaraan Ringan',
+            'MM': 'Multimedia'
+        };
+
+        // EVALUATION GAME CONTENT WITH 30 QUESTIONS IN A BANK (MCQ A-E, Matching, Puzzle)
+        // Featuring relevant Quranic verses to connect learning dynamically to source texts
+        const rawMissions = [
+            // 1. MCQ (Mahabbatullah - TAV)
+            {
+                type: "multiple-choice",
+                category: "Mahabbatullah",
+                categoryLabel: "Cinta Kepada Allah",
+                question: "Adzan Subuh sedang berkumandang di wilayah Ponorogo, sementara Anda masih mengantuk berat setelah lembur praktikum merakit rangkaian audio amplifier (TAV) di bengkel sekolah. Sikap mana yang paling mencerminkan implementasi 'Mahabbatullah' sebagaimana yang disinggung dalam Q.S. Ali 'Imran/3: 31 berikut?\n\nقُلْ إِن كُنتُمْ تُحِبُّونَ اللَّهَ فَاتَّبِعُونِي يُحْبِبْكُمُ اللَّهَ\nArtinya: Katakanlah (Muhammad), 'Jika kamu mencintai Allah, ikutilah aku, niscaya Allah mencintaimu...'",
+                options: [
+                    { text: "Segera bangun mengambil air wudhu dengan ikhlas, lalu melaksanakan shalat berjamaah sebagai wujud mendahulukan panggilan Allah Swt. di atas kenyamanan tidur.", isCorrect: true, feedback: "Maa Syaa Allah! Cinta sejati adalah mendahulukan Allah di atas kepuasan jasmani diri." },
+                    { text: "Mematikan alarm smartphone, lalu lanjut tidur kembali dan berencana melakukan qadha shalat Subuh di waktu Dhuha.", isCorrect: false, feedback: "Salah. Qadha tidak diperbolehkan tanpa adanya uzur syar'i yang sah." },
+                    { text: "Berdoa dalam hati memohon ampunan sambil tetap berbaring di tempat tidur sampai matahari terbit tinggi.", isCorrect: false, feedback: "Kurang tepat. Cinta membutuhkan bukti tindakan nyata kepatuhan ibadah." },
+                    { text: "Langsung mandi air hangat terlebih dahulu selama 1 jam hingga waktu Subuh habis terlewati.", isCorrect: false, feedback: "Salah. Menghabiskan waktu dengan sengaja hingga terlewat waktu shalat adalah dosa besar." },
+                    { text: "Membayar denda atau fidyah makanan kepada fakir miskin sebagai pengganti shalat Subuh hari itu.", isCorrect: false, feedback: "Keliru. Shalat fardhu tidak bisa ditebus dengan fidyah kecuali bagi lansia/orang sakit parah." }
+                ]
+            },
+            // 2. MCQ (Khauf - TKR)
+            {
+                type: "multiple-choice",
+                category: "Khauf",
+                categoryLabel: "Takut Kepada Allah",
+                question: "Saat mengganti oli mesin sepeda motor pelanggan di bengkel praktik TKR, Anda menyadari tidak ada instruktur maupun kamera CCTV yang memantau Anda. Sifat 'Khauf' (Takut kepada Allah) sesuai Q.S. Ali 'Imran/3: 175 menuntut Anda untuk...\n\nفَلَا تَخَافُوهُمْ وَخَافُونِ إِن كُنتُم مُّؤْمِنِينَ\nArtinya: '...karena itu janganlah kamu takut kepada mereka, tetapi takutlah kepada-Ku, jika kamu orang-orang beriman.'",
+                options: [
+                    { text: "Menggunakan oli berkualitas standar pabrikan yang sesuai pesanan karena sadar Allah Swt. Maha Melihat dan Anda takut akan dosa ketidakjujuran.", isCorrect: true, feedback: "Benar! Benteng khauf yang kokoh akan melahirkan kejujuran dalam bekerja professional." },
+                    { text: "Mencampur oli baru dengan oli bekas guna menghemat bahan baku bengkel demi keuntungan pribadi.", isCorrect: false, feedback: "Salah. Tindakan curang tersebut merugikan orang lain dan mendatangkan murka Allah Swt." },
+                    { text: "Bekerja asal-asalan saja karena menganggap motor tersebut hanya untuk latihan praktik lokal.", isCorrect: false, feedback: "Kurang tepat. Setiap pekerjaan adalah amanah yang wajib dilakukan secara ihsan." },
+                    { text: "Menunggu teman lewat lalu menyuruhnya yang mengerjakan agar jika rusak Anda terbebas dari tuntutan.", isCorrect: false, feedback: "Salah. Ini merupakan perilaku tidak bertanggung jawab." },
+                    { text: "Mengambil sisa oli bersih untuk dibawa pulang diam-diam tanpa izin kepala bengkel.", isCorrect: false, feedback: "Sangat salah. Mengambil hak milik orang lain tanpa izin adalah tindakan pencurian." }
+                ]
+            },
+            // 3. MCQ (Raja' - MM)
+            {
+                type: "multiple-choice",
+                category: "Raja'",
+                categoryLabel: "Berharap Kepada Allah",
+                question: "Anda telah mendesain poster dakwah digital dengan kualitas grafis tinggi menggunakan software Multimedia (MM), namun karya Anda dinyatakan gugur pada babak penyisihan lomba. Sikap 'Raja'' yang lurus bersandarkan Q.S. Az-Zumar/39: 53 berikut adalah...\n\n۞ قُلْ يَا عِبَادِيَ الَّذِينَ أَسْرَفُوا عَلَىٰ أَنفُسِهِمْ لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ\nArtinya: '...Janganlah kamu berputus asa dari rahmat Allah. Sesungguhnya Allah mengampuni dosa-dosa semuanya...'",
+                options: [
+                    { text: "Menerima keputusan juri dengan berlapang dada, mengevaluasi desain, and tetap optimis bahwa Allah Swt. menyiapkan hasil terbaik di lomba berikutnya.", isCorrect: true, feedback: "Bagus! Sifat Raja' senantiasa melahirkan optimisme dan prasangka baik kepada takdir Allah Swt." },
+                    { text: "Merasa kesal, putus asa, dan memutuskan menghapus seluruh aplikasi editing grafis di komputer sekolah.", isCorrect: false, feedback: "Salah. Putus asa bertentangan dengan esensi Raja' yang menuntut harapan tanpa batas." },
+                    { text: "Mengunggah ujaran kebencian di media sosial untuk menyerang objektivitas panitia lomba.", isCorrect: false, feedback: "Kurang terpuji. Tindakan menyebar fitnah di media sosial bertentangan dengan Syua'bul Iman." },
+                    { text: "Menuduh guru pendamping tidak memberikan bimbingan yang maksimal selama persiapan.", isCorrect: false, feedback: "Salah. Menyalahkan orang lain atas kegagalan diri adalah tanda lemahnya introspeksi diri." },
+                    { text: "Meminta bantuan dukun atau peramal agar di perlombaan Multimedia selanjutnya pasti bisa menang.", isCorrect: false, feedback: "Syirik! Memercayai dukun adalah dosa besar yang merusak fondasi tauhid." }
+                ]
+            },
+            // 4. MCQ (Tawakal - TPm)
+            {
+                type: "multiple-choice",
+                category: "Tawakal",
+                categoryLabel: "Berserah & Ikhtiar",
+                question: "Siswa Teknik Pemesinan (TPm) sedang mengoperasikan mesin bubut untuk membuat poros bertingkat presisi. Konsep 'Tawakal' yang benar sesuai perintah Allah dalam Q.S. At-Talaq/65: 3 berikut adalah...\n\nوَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ\nArtinya: 'Dan barangsiapa bertawakal kepada Allah, niscaya Allah akan mencukupkan (keperluan)nya...'",
+                options: [
+                    { text: "Melakukan perhitungan putaran mesin secara cermat, membubut dengan hati-hati sesuai SOP, lalu menyerahkan hasil ketelitian ukurannya kepada kehendak Allah.", isCorrect: true, feedback: "Luar biasa! Tawakal sejati wajib didahului oleh ikhtiar (usaha) yang maksimal." },
+                    { text: "Langsung menghidupkan mesin tanpa memakai kacamata pelindung (K3) karena yakin Allah pasti melindungi hamba-Nya.", isCorrect: false, feedback: "Salah. Mengabaikan keselamatan kerja (K3) dengan dalih pasrah adalah kecerobohan besar." },
+                    { text: "Tidak usah mengukur benda kerja dengan mikrometer, cukup mengira-ngira saja dan pasrah pada takdir.", isCorrect: false, feedback: "Salah. Tawakal tanpa ikhtiar yang benar disebut sebagai kepasrahan yang keliru (fatalis)." },
+                    { text: "Menolak mengerjakan praktik bubut karena takut hasilnya jelek dan tidak lulus sertifikasi.", isCorrect: false, feedback: "Kurang tepat. Menghindari tantangan kerja menunjukkan mentalitas yang tidak optimis." },
+                    { text: "Membayar mekanik luar untuk membubut benda kerja Anda lalu mengakuinya sebagai karya sendiri.", isCorrect: false, feedback: "Sangat salah. Kebohongan akademis merusak nilai kejujuran cabang keimanan." }
+                ]
+            },
+            // 5. MCQ (Syua'bul Iman - Umum)
+            {
+                type: "multiple-choice",
+                category: "Syua'bul Iman",
+                categoryLabel: "Cabang-Cabang Iman",
+                question: "Perhatikan firman Allah Swt. dalam Q.S. Ibrahim/14: 24 berikut!\n\nأَلَمْ تَرَ كَيْفَ ضَرَبَ اللَّهُ مَثَلًا كَلِمَةً طَيِّبَةً كَشَجَرَةٍ طَيِّبَةٍ أَصْلُهَا ثَابِتٌ وَفَرْعُهَا فِي السَّمَاءِ\nBerdasarkan ayat di atas, perumpamaan iman yang kokoh di dalam hati seorang mukmin digambarkan seperti...",
+                options: [
+                    { text: "Pohon yang baik, akarnya menghujam kuat ke dalam bumi dan cabang-cabangnya menjulang tinggi ke langit serta menghasilkan buah setiap musim.", isCorrect: true, feedback: "Tepat sekali! Iman sejati akan membuahkan amal saleh terus-menerus tanpa henti." },
+                    { text: "Batu karang yang sangat keras di tengah samudra yang tidak akan pernah terkikis oleh ombak.", isCorrect: false, feedback: "Belum tepat secara tekstual ayat al-Qur'an pada surah Ibrahim." },
+                    { text: "Burung rajawali yang terbang tinggi mengepakkan kedua sayapnya secara seimbang melintasi badai.", isCorrect: false, feedback: "Kurang tepat. Analogi sayap burung digunakan oleh ulama untuk sifat Khauf dan Raja'." },
+                    { text: "Aliran air sungai jernih yang terus mengalir dari pegunungan hingga bermuara ke lautan luas.", isCorrect: false, feedback: "Salah. Aliran air sungai bukan perumpamaan iman dalam surah Ibrahim." },
+                    { text: "Pelita lampu minyak yang bersinar terang menerangi kegelapan malam di dalam rumah.", isCorrect: false, feedback: "Kurang tepat secara tekstual ayat." }
+                ]
+            },
+            // 6. MCQ (Mahabbatullah - Halawatul Iman)
+            {
+                type: "multiple-choice",
+                category: "Mahabbatullah",
+                categoryLabel: "Manisnya Iman",
+                question: "Seseorang yang mencintai Allah Swt. di atas segalanya akan merasakan 'Halawatul Iman' (Manisnya Iman). Keadaan ini ditunjukkan dalam Al-Qur'an surah Al-Baqarah/2: 165:\n\nوَالَّذِينَ آمَنُوا أَشَدُّ حُbًّا لِّلَّهِ\nArtinya: '...Adapun orang-orang yang beriman sangat besar cintanya kepada Allah...'. Hal ini ditandai dengan...",
+                options: [
+                    { text: "Merasakan kebahagiaan dan kekhusyukan mendalam saat beribadah, sehingga ketaatan menjadi kebutuhan jiwa, bukan beban.", isCorrect: true, feedback: "Masya Allah! Itulah hakikat dari manisnya keimanan sejati." },
+                    { text: "Mendapatkan limpahan kekayaan materi materi yang berlipat ganda secara instan tanpa perlu bekerja.", isCorrect: false, feedback: "Salah. Manisnya iman dirasakan di dalam hati, bukan sekadar kelimpahan materi duniawi." },
+                    { text: "Selalu terbebas dari segala macam musibah fisik, penyakit, maupun ujian hidup.", isCorrect: false, feedback: "Keliru. Para nabi yang paling tinggi imannya justru mendapatkan ujian yang paling berat." },
+                    { text: "Mampu melakukan tindakan supranatural atau kesaktian di depan teman-teman kelas.", isCorrect: false, feedback: "Salah. Iman tidak bertujuan untuk pamer kesaktian fisik." },
+                    { text: "Merasa dirinya sudah suci dari dosa sehingga tidak perlu lagi melakukan introspeksi diri (muhasabah).", isCorrect: false, feedback: "Bahaya! Merasa suci adalah bentuk kesombongan yang dilarang agama." }
+                ]
+            },
+            // 7. MCQ (Khauf - Al-Ghazali)
+            {
+                type: "multiple-choice",
+                category: "Khauf",
+                categoryLabel: "Tanda Sifat Khauf",
+                question: "Imam al-Ghazali menyebutkan beberapa tanda orang yang memiliki sifat 'Khauf' (Takut kepada Allah) dalam menyikapi firman-Nya:\n\nيَخَافُونَ رَبَّهُم مِّن فَوْقِهِمْ وَيَفْعَلُونَ مَا يُؤْمَرُونَ\nArtinya: 'Mereka takut kepada Tuhan mereka yang berkuasa di atas mereka dan melaksanakan apa yang diperintahkan' (Q.S. An-Nahl/16: 50). Salah satunya adalah menjaga lisan dari...",
+                options: [
+                    { text: "Perkataan dusta, ghibah (menggunjing), fitnah, dan ucapan sia-sia yang menyakiti hati sesama manusia.", isCorrect: true, feedback: "Benar! Menjaga lisan adalah cerminan rasa takut akan hisab lisan di akhirat kelak." },
+                    { text: "Membicarakan materi pelajaran produktif kejuruan bersama teman-teman belajar.", isCorrect: false, feedback: "Salah. Diskusi keilmuan justru sangat dianjurkan dalam Islam." },
+                    { text: "Menyapa guru dan teman-teman saat bertemu di koridor sekolah SMK Brawijaya.", isCorrect: false, feedback: "Salah. Menyapakan salam adalah sunnah yang bernilai pahala." },
+                    { text: "Membaca teks petunjuk keselamatan kerja (K3) di bengkel pemesinan.", isCorrect: false, feedback: "Keliru. Membaca petunjuk keselamatan adalah ikhtiar yang wajib dilakukan." },
+                    { text: "Berbicara bahasa asing saat mempraktikkan percakapan di laboratorium bahasa.", isCorrect: false, feedback: "Salah. Belajar bahasa asing untuk kebaikan adalah hal terpuji." }
+                ]
+            },
+            // 8. MCQ (Raja' - Konsep Keseimbangan)
+            {
+                type: "multiple-choice",
+                category: "Raja'",
+                categoryLabel: "Keseimbangan Jiwa",
+                question: "Menurut ulama Abu 'Ali al-Rawdzabari, sifat Khauf (takut) dan Raja' (harapan) di dalam hati seorang mukmin harus seimbang. Hal ini serupa dengan pesan Allah Swt. dalam Q.S. Al-A'raf/7: 56:\n\nوَادْعُوهُ خَوْفًا وَطَمَعًا ۚ إِنَّ رَحْمَتَ اللَّهِ قَرِيبٌ مِّنَ الْمُحْسِنِينَ\nArtinya: '...dan berdoalah kepada-Ku dengan rasa takut dan harapan. Sesungguhnya rahmat Allah sangat dekat kepada orang-orang yang berbuat baik.' Jika keseimbangan tersebut hilang, maka...",
+                options: [
+                    { text: "Keseimbangan spiritual akan runtuh, membuat mukmin mudah tergelincir ke dalam keputusasaan atau meremehkan dosa.", isCorrect: true, feedback: "Tepat! Keduanya ibarat dua sayap burung; jika patah satu, burung akan jatuh." },
+                    { text: "Kualitas keahlian teknik kejuruan di SMK akan otomatis meningkat drastis.", isCorrect: false, feedback: "Kurang tepat. Hubungan langsungnya adalah pada kesehatan mental spiritual pelaku ketaatan." },
+                    { text: "Orang tersebut akan langsung mendapatkan jaminan masuk surga tanpa hisab.", isCorrect: false, feedback: "Salah. Tidak ada jaminan tanpa keseimbangan iman dan amal saleh." },
+                    { text: "Siswa tidak perlu lagi belajar giat untuk menghadapi ujian akhir semester.", isCorrect: false, feedback: "Salah. Menghilangkan ikhtiar bertentangan dengan ajaran Islam." },
+                    { text: "Hati menjadi mati dan tidak memiliki perasaan kemanusiaan sama sekali.", isCorrect: false, feedback: "Kurang tepat secara definisi keseimbangan sifat khauf dan raja'." }
+                ]
+            },
+            // 9. MCQ (Tawakal - Analogi Unta)
+            {
+                type: "multiple-choice",
+                category: "Tawakal",
+                categoryLabel: "Hakikat Tawakal",
+                question: "Ketika seorang sahabat bertanya tentang untanya, Rasulullah Saw. bersabda: 'Ikatlah untamu, kemudian bertawakallah.' Prinsip kepasrahan ini berakar dari ayat Al-Qur'an Q.S. An-Nahl/16: 99:\n\nإِنَّهُ لَيْسَ لَهُ سُلْطَانٌ عَلَى الَّذِينَ آمَنُوا وَعَلَىٰ رَبِّهِمْ يَتَوَكَّلُونَ\nArtinya: 'Sungguh, setan itu tidak akan berpengaruh terhadap orang yang beriman dan bertawakal kepada Tuhan.' Hikmah utama dari pemahaman ini adalah...",
+                options: [
+                    { text: "Menegaskan bahwa kepasrahan kepada takdir Allah Swt. wajib berjalan beriringan dengan usaha fisik (ikhtiar) secara logis.", isCorrect: true, feedback: "Luar biasa! Tidak mengikat unta dengan alasan tawakal adalah bentuk kelalaian." },
+                    { text: "Mengajarkan agar kita mengikat hewan peliharaan seerat mungkin sampai tidak bisa bergerak.", isCorrect: false, feedback: "Salah. Fokus sabda nabi adalah tentang konsep tawakal, bukan penyiksaan hewan." },
+                    { text: "Menunjukkan bahwa usaha manusia (ikhtiar) menentukan 100% nasib tanpa campur tangan takdir.", isCorrect: false, feedback: "Salah. Hasil akhir tetap berada di bawah kekuasaan dan kehendak Allah Swt." },
+                    { text: "Unta adalah satu-satunya hewan yang wajib diikat sebelum kita melakukan ibasan shalat.", isCorrect: false, feedback: "Keliru. Ini adalah analogi umum untuk semua perkara ikhtiar duniawi." },
+                    { text: "Menyerahkan semua urusan keamanan barang berharga kepada penjaga malam tanpa perlu dikunci.", isCorrect: false, feedback: "Salah. Mengunci pintu adalah bagian dari ikhtiar." }
+                ]
+            },
+            // 10. MCQ (Khauf - Multimedia)
+            {
+                type: "multiple-choice",
+                category: "Khauf",
+                categoryLabel: "Integritas Digital",
+                question: "Di era digital, seorang siswa Multimedia (MM) menolak keras menggunakan software editing bajakan (crack) karena mengingat firman Allah Swt. dalam Q.S. Muthaffifin/83: 1:\n\nوَيْلٌ لِّلْمُطَفِّفِينَ\nArtinya: 'Celakalah bagi orang-orang yang curang!' Perilaku berintegritas menolak software bajakan demi kelulusan ini didasari oleh...",
+                options: [
+                    { text: "Sifat Khauf kepada Allah Swt., karena menyadari bahwa hak cipta adalah amanah dan pelanggaran hukum membawa ketidakberkahan hidup.", isCorrect: true, feedback: "Luar biasa! Khauf melahirkan integritas moral tinggi bahkan di dunia maya." },
+                    { text: "Takut dituntut secara hukum oleh perusahaan software luar negeri yang harganya mahal.", isCorrect: false, feedback: "Kurang tepat. Sifat khauf sejati bertumpu pada takut akan murka Allah, bukan sekadar hukum manusia." },
+                    { text: "Hanya ingin pamer ke teman kelas bahwa ia mampu membeli lisensi software yang asli.", isCorrect: false, feedback: "Riya'! Pamer merusak pahala amal saleh dan bertentangan dengan iman." },
+                    { text: "Kehabisan kuota internet untuk men-download file software bajakan yang ukurannya besar.", isCorrect: false, feedback: "Salah. Ini alasan keterbatasan teknis, bukan dorongan keimanan." },
+                    { text: "Perintah langsung dari ketua OSIS yang mengancam akan menyita laptop siswa.", isCorrect: false, feedback: "Keliru. Motivasi iman datang dari hati, bukan karena paksaan makhluk." }
+                ]
+            },
+            // 11. MCQ (Mahabbatullah - Tanda Cinta)
+            {
+                type: "multiple-choice",
+                category: "Mahabbatullah",
+                categoryLabel: "Menumbuhkan Cinta",
+                question: "Allah Swt. menggambarkan karakter mulia yang dicintai-Nya dalam Al-Qur'an Q.S. Al-Ma'idah/5: 54. Salah satu cara paling efektif untuk menumbuhkan rasa cinta (mahabbatullah) di dalam sanubari seorang mukmin adalah...",
+                options: [
+                    { text: "Senantiasa merenungi keindahan alam semesta, mengingat limpahan nikmat-Nya yang tak terhitung, serta mendawamkan dzikir.", isCorrect: true, feedback: "Benar! Merenungi nikmat Allah akan melahirkan rasa syukur dan cinta yang mendalam." },
+                    { text: "Menghindari interaksi sosial dengan sesama manusia dan mengurung diri di dalam kamar sepanjang waktu.", isCorrect: false, feedback: "Salah. Islam melarang uzlah total yang mengabaikan kewajiban sosial kemasyarakatan." },
+                    { text: "Membeli barang-barang mewah untuk menghias tempat ibadah pribadi agar tampak megah.", isCorrect: false, feedback: "Kurang tepat. Menghias masjid secara berlebihan tidak menumbuhkan cinta hakiki dalam hati." },
+                    { text: "Menuntut Allah Swt. agar segera mengabulkan semua daftar doa dalam waktu semalam.", isCorrect: false, feedback: "Salah. Ini merupakan perilaku tidak beradab kepada Sang Pencipta." },
+                    { text: "Mencari-cari kesalahan ibadah orang lain agar diri sendiri terlihat paling bertakwa.", isCorrect: false, feedback: "Penyakit hati! Mencari aib orang lain dilarang keras dalam agama." }
+                ]
+            },
+            // 12. MCQ (Raja' - TKR)
+            {
+                type: "multiple-choice",
+                category: "Raja'",
+                categoryLabel: "Optimisme SMK",
+                question: "Siswa Teknik Kendaraan Ringan (TKR) gagal menyalakan mesin diesel saat ujian kompetensi praktikum blok silinder. Berlandaskan motivasi optimis Al-Qur'an Q.S. Yusuf/12: 87:\n\nولا تيأسوا من روح الله\nArtinya: '...dan jangan kamu berputus asa dari rahmat Allah...', maka respons siswa yang mencerminkan sifat 'Raja'' adalah...",
+                options: [
+                    { text: "Tetap tenang, berdoa memohon kemudahan, dan optimis mencoba mendiagnosis ulang sistem kelistrikannya langkah demi langkah.", isCorrect: true, feedback: "Masya Allah! Sikap pantang menyerah dan penuh harapan adalah buah dari sifat Raja'." },
+                    { text: "Langsung menendang ban mobil praktik karena kesal dan marah terhadap kegagalan tersebut.", isCorrect: false, feedback: "Salah. Meluapkan amarah merusak alat praktik dan bertentangan dengan budi pekerti." },
+                    { text: "Memutuskan untuk tidak mau mengikuti remidi ujian praktikum selamanya.", isCorrect: false, feedback: "Salah. Ini sikap putus asa yang dilarang keras dalam akidah Islam." },
+                    { text: "Menuduh teman kelompok sengaja menyabotase kabel busi agar Anda tidak lulus.", isCorrect: false, feedback: "Buruk sangka! Menuduh tanpa bukti merusak tali ukhuwah islamiyah." },
+                    { text: "Pasrah total tanpa mau memeriksa kerusakan mesin lagi karena menganggap takdirnya memang tidak lulus.", isCorrect: false, feedback: "Keliru. Ini kepasrahan yang malas, bukan tawakal dan raja' yang benar." }
+                ]
+            },
+            // 13. MCQ (Tawakal - TPm)
+            {
+                type: "multiple-choice",
+                category: "Tawakal",
+                categoryLabel: "Ikhtiar Maksimal",
+                question: "Setelah membubut poros bertingkat selama 3 jam, siswa Teknik Pemesinan (TPm) menemukan hasil bubutannya tidak presisi karena kelonggaran (backlash) pada eretan mesin bubut sekolah yang sudah aus. Sikap sabar tawakal berdasar Q.S. Ali 'Imran/3: 159 berikut adalah...\n\nفَإِذَا عَزَمْتَ فَتَوَكَّلْ عَلَى LLَّهِ ۚ إِنَّ LLَّهَ يُحِبُّ الْمُتَوَكِّلِينَ\nArtinya: '...Kemudian, apabila engkau telah membulatkan tekad, maka bertawakallah kepada Allah. Sungguh, Allah mencintai orang yang bertawakal.'",
+                options: [
+                    { text: "Sabar menerima hasil tersebut, melapor jujur kepada instruktur, lalu berikhtiar mencari solusi setting kompensasi eretan di kesempatan berikutnya.", isCorrect: true, feedback: "Benar! Sabar menerima kenyataan setelah ikhtiar maksimal adalah inti dari tawakal." },
+                    { text: "Menyalahkan kepala bengkel karena tidak membeli mesin bubut baru yang canggih dari luar negeri.", isCorrect: false, feedback: "Kurang santun. Menyalahkan pihak lain tidak menyelesaikan masalah teknis benda kerja." },
+                    { text: "Membuang benda kerja tersebut ke bak sampah bengkel secara diam-diam agar tidak ketahuan.", isCorrect: false, feedback: "Salah. Menghilangkan barang bukti tugas adalah tindakan tidak bertanggung jawab." },
+                    { text: "Menangis histeris di ruang teori dan menganggap masa depan keahlian tekniknya telah hancur.", isCorrect: false, feedback: "Berlebihan. Kegagalan teknis adalah bagian dari proses belajar." },
+                    { text: "Mengancam akan mogok belajar produktif pemesinan jika nilai praktikumnya tidak diberi nilai A.", isCorrect: false, feedback: "Sangat buruk. Sikap memaksa bertentangan dengan adab menuntut ilmu." }
+                ]
+            },
+            // 14. MCQ (Syua'bul Iman - Pembagian)
+            {
+                type: "multiple-choice",
+                category: "Syua'bul Iman",
+                categoryLabel: "Kategori Cabang Iman",
+                question: "Cabang-cabang iman mencakup dimensi batiniah dan jasmaniah. Tiga pengelompokan pokok Syua'bul Iman yang disepakati para ulama adalah...",
+                options: [
+                    { text: "Ma'rifatun bil qalbi (diyakini hati), iqrarun bil lisan (diucapkan lisan), dan 'amalun bil arkan (diamalkan dengan anggota badan).", isCorrect: true, feedback: "Tepat sekali! Ini adalah trilogi pilar iman yang utuh dan tidak terpisahkan." },
+                    { text: "Islam, Iman, dan Ihsan yang dipelajari secara terpisah tanpa ada keterkaitan satu sama lain.", isCorrect: false, feedback: "Keliru. Islam, Iman, dan Ihsan saling berkaitan erat membentuk kepribadian mukmin." },
+                    { text: "Shalat fardhu, zakat mal, dan ibadah haji ke baitullah bagi yang mampu fisiknya.", isCorrect: false, feedback: "Kurang tepat. Itu adalah bagian dari rukun Islam, bukan pengelompokan cabang iman." },
+                    { text: "Syariat, tarekat, dan hakikat dalam menempuh perjalanan tasawuf spiritual.", isCorrect: false, feedback: "Kurang relevan dengan klasifikasi dasar Syua'bul Iman menurut kitab akidah." },
+                    { text: "Mencintai rasul, mencintai ulama, dan membenci para pelaku kemaksiatan di sekitar.", isCorrect: false, feedback: "Kurang tepat secara pembagian ilmiah pilar iman." }
+                ]
+            },
+            // 15. MCQ (Khauf - Panca Indra)
+            {
+                type: "multiple-choice",
+                category: "Khauf",
+                categoryLabel: "Menjaga Pandangan",
+                question: "Ketika layar monitor komputer Anda di laboratorium Multimedia (MM) tidak sengaja menampilkan pop-up iklan kemaksiatan, sifat Khauf berlandaskan Q.S. An-Nur/24: 30 menuntut Anda untuk...\n\nقُل لِّلْمُؤْمِنِينَ يَغُضُّوا مِنْ أَبْصَارِهِمْ\nArtinya: 'Katakanlah kepada laki-laki yang beriman, agar mereka menjaga pandangannya...'",
+                options: [
+                    { text: "Segera menutup (close) pop-up tersebut dan beristighfar, sadar bahwa pandangan mata akan dipertanggungjawabkan di hadapan Allah Swt.", isCorrect: true, feedback: "Sangat bagus! Menjaga pandangan dari kemaksiatan digital adalah tanda khauf sejati." },
+                    { text: "Membiarkan iklan tersebut tetap terbuka sambil berpura-pura sedang fokus membaca materi artikel pelajaran.", isCorrect: false, feedback: "Salah. Bermuka dua atau berpura-pura tidak menghapuskan dosa pandangan mata." },
+                    { text: "Memanggil teman sebangku untuk bersama-sama melihat iklan tersebut agar ramai.", isCorrect: false, feedback: "Dosa jariyah! Mengajak orang lain melihat kemaksiatan melipatgandakan dosa." },
+                    { text: "Memotret layar tersebut dengan kamera HP untuk disebarkan ke grup WhatsApp kelas.", isCorrect: false, feedback: "Sangat buruk. Menyebarkan konten pornografi melanggar hukum agama dan undang-undang ITE." },
+                    { text: "Menyalahkan koneksi internet sekolah yang lambat sehingga iklan tersebut telat tertutup.", isCorrect: false, feedback: "Mencari-cari alasan eksternal tidak membersihkan hati dari ketidakjujuran pandangan." }
+                ]
+            },
+            // 16. MCQ (Mahabbatullah - QS Ali Imran 31)
+            {
+                type: "multiple-choice",
+                category: "Mahabbatullah",
+                categoryLabel: "Bukti Cinta",
+                question: "Berdasarkan Q.S. Ali 'Imran/3: 31, jika seorang hamba benar-benar mengklaim mencintai Allah Swt., maka bukti nyata yang wajib ia tunjukkan adalah...",
+                options: [
+                    { text: "Mengikuti (ittiba') ajaran, sunnah, dan keteladanan akhlak mulia Nabi Muhammad Saw.", isCorrect: true, feedback: "Tepat sekali! Mengikuti Rasulullah adalah syarat mutlak dicintai kembali oleh Allah Swt." },
+                    { text: "Melakukan perjalanan ibadah haji setiap tahun tanpa memedulikan tetangga yang kelaparan.", isCorrect: false, feedback: "Salah. Keseimbangan kesalehan sosial juga bagian dari bukti cinta-Nya." },
+                    { text: "Mengasingkan diri ke gunung sunyi agar terbebas dari hiruk-pikuk keduniawian.", isCorrect: false, feedback: "Keliru. Rasulullah mengajarkan kita untuk aktif membawa kebaikan di tengah masyarakat." },
+                    { text: "Mendonasikan seluruh harta bendanya hingga dirinya sendiri menjadi jatuh miskin terlantar.", isCorrect: false, feedback: "Kurang tepat. Islam mengajarkan keseimbangan dalam berinfak agar tidak menyengsarakan keluarga." },
+                    { text: "Menulis status puitis tentang keagamaan di seluruh profil media sosial setiap jam.", isCorrect: false, feedback: "Riya'! Cinta sejati dibuktikan dengan amal ketaatan riil, bukan sekadar kata-kata manis di dunia maya." }
+                ]
+            },
+            // 17. MCQ (Tawakal - Kaum Jabarit/Fatalis)
+            {
+                type: "multiple-choice",
+                category: "Tawakal",
+                categoryLabel: "Kekeliruan Tawakal",
+                question: "Kelompok kaum Jabariyah menganggap takdir bersifat fatalis tanpa perlu usaha fisik. Pandangan ini keliru dan bertentangan dengan firman Allah dalam Q.S. Ar-Ra'd/13: 11:\n\nإِنَّ اللَّهَ لَا يُغَيِّرُ مَا بِقَوْمٍ حَتَّىٰ يُغَيِّرُوا مَا بِأَنفُسِهِمْ\nArtinya: '...Sesungguhnya Allah tidak mengubah keadaan suatu kaum sebelum mereka mengubah keadaan diri mereka sendiri...'. Mengapa demikian?",
+                options: [
+                    { text: "Menafikan sunnatullah bahwa Allah Swt. memerintahkan manusia untuk berikhtiar secara syar'i sebelum berserah diri.", isCorrect: true, feedback: "Benar! Ikhtiar adalah bagian dari perintah syariat, sedangkan tawakal adalah penyerahan hasilnya." },
+                    { text: "Allah Swt. sama sekali tidak menentukan takdir kehidupan manusia sejak zaman azali.", isCorrect: false, feedback: "Salah secara akidah Ahlussunnah. Allah Maha Mengetahui dan Menentukan takdir, namun manusia diberi pilihan ikhtiar." },
+                    { text: "Siswa SMK tidak perlu berdoa, cukup belajar keras saja untuk mendapatkan nilai kelulusan.", isCorrect: false, feedback: "Salah. Belajar tanpa doa adalah bentuk kesombongan intelektual." },
+                    { text: "Tawakal hanya wajib dilakukan oleh orang dewasa yang sudah bekerja mencari nafkah.", isCorrect: false, feedback: "Salah. Tawakal adalah kewajiban bagi setiap mukmin dalam segala usianya." },
+                    { text: "Usaha manusia dapat mengubah ketetapan takdir mutlak Allah Swt. tanpa izin-Nya.", isCorrect: false, feedback: "Syirik! Tidak ada satu pun perkara terjadi di alam semesta tanpa kehendak dan izin Allah Swt." }
+                ]
+            },
+            // 18. MCQ (Raja' - Penyakit Hati)
+            {
+                type: "multiple-choice",
+                category: "Raja'",
+                categoryLabel: "Optimisme Jiwa",
+                question: "Sifat Raja' (Harapan optimis kepada rahmat Allah) senantiasa menjauhkan seorang mukmin dari penyakit hati yang merusak mental, sebagaimana ditegaskan dalam Q.S. Az-Zumar/39: 53. Penyakit hati tersebut yaitu...",
+                options: [
+                    { text: "Putus asa (ya'su) dan berburuk sangka (su'uzhan) kepada ketetapan serta kasih sayang Allah Swt.", isCorrect: true, feedback: "Tepat! Raja' adalah obat penawar paling mujarab dari rasa putus asa dan depresi spiritual." },
+                    { text: "Rasa rindu mendalam untuk senantiasa membaca lembaran-lembaran suci al-Qur'an.", isCorrect: false, feedback: "Salah. Rindu Al-Qur'an adalah tanda sehatnya keimanan, bukan penyakit hati." },
+                    { text: "Keinginan kuat untuk membantu kesulitan finansial teman sekelas yang yatim.", isCorrect: false, feedback: "Keliru. Membantu sesama adalah akhlak terpuji cabang keimanan." },
+                    { text: "Sikap teliti dalam mengkalibrasi alat ukur multimeter sebelum melakukan praktikum audio.", isCorrect: false, feedback: "Salah. Ketelitian kerja adalah profesionalisme kejuruan yang dianjurkan." },
+                    { text: "Semangat tinggi untuk mengikuti kegiatan ekstrakurikuler kerohanian Islam (Rohis) sekolah.", isCorrect: false, feedback: "Salah. Aktif di Rohis adalah kegiatan positif penunjang karakter siswa." }
+                ]
+            },
+            // 19. MCQ (Khauf - TAV K3)
+            {
+                type: "multiple-choice",
+                category: "Khauf",
+                categoryLabel: "Keselamatan Kerja K3",
+                question: "Seorang siswa TAV berhati-hati merapikan instalasi kabel tegangan AC 220V di meja praktikum demi mencegah korsleting, mengamalkan Q.S. Al-Baqarah/2: 195:\n\nوَلَا تُلْقُوا بِأَيْدِيكُمْ إِلَى Tَّهْلُكَةِ\nArtinya: '...dan janganlah kamu jatuhkan (dirimu) ke dalam kebinasaan...'. Alasan spiritualnya didasari rasa khauf karena...",
+                options: [
+                    { text: "Sadar bahwa menjaga keselamatan nyawa diri dan orang lain adalah amanah Allah Swt. yang wajib dipelihara dengan penuh tanggung jawab.", isCorrect: true, feedback: "Luar biasa! Khauf melahirkan tanggung jawab menjaga keselamatan makhluk hidup." },
+                    { text: "Hanya takut dimarahi dan dihukum ganti rugi oleh guru produktif jika alat laboratorium terbakar.", isCorrect: false, feedback: "Kurang tepat. Takut kepada manusia adalah level motivasi yang rendah dan rapuh." },
+                    { text: "Ingin dipuji oleh teman-teman kelas sebagai siswa paling rapi dan teoretis.", isCorrect: false, feedback: "Riya'! Pujian manusia bersifat semu dan merusak keikhlasan amal ibadah." },
+                    { text: "Cemas kuota nilai rapornya akan dikurangi jika terjadi percikan api di mejanya.", isCorrect: false, feedback: "Kurang tepat secara esensi spiritual khauf sejati." },
+                    { text: "Khawatir kabel tersebut akan mengotori estetika layout meja kerjanya.", isCorrect: false, feedback: "Salah. Estetika fisik jauh di bawah nilai keselamatan jiwa manusia." }
+                ]
+            },
+            // 20. MCQ (Syua'bul Iman - Istilah)
+            {
+                type: "multiple-choice",
+                category: "Syua'bul Iman",
+                categoryLabel: "Definisi Iman",
+                question: "Secara istilah syariat, definisi 'Iman' yang komprehensif dan disepakati oleh mayoritas ulama Ahlussunnah wal Jama'ah adalah...",
+                options: [
+                    { text: "Membenarkan dengan hati, mengucapkan dengan lisan, dan mengamalkan dengan segenap anggota badan.", isCorrect: true, feedback: "Sempurna! Tiga pilar ini membentuk integritas iman yang utuh." },
+                    { text: "Percaya adanya Tuhan yang menciptakan alam tanpa perlu menjalankan aturan syariat-Nya.", isCorrect: false, feedback: "Salah. Mengabaikan syariat dengan sengaja merusak kesempurnaan iman." },
+                    { text: "Menghafal seluruh nama cabang iman tanpa perlu mempraktikkannya dalam kehidupan nyata.", isCorrect: false, feedback: "Keliru. Hafalan teoritis tanpa amal nyata tidak membuahkan karakter mukmin sejati." },
+                    { text: "Melakukan ritual ibadah secara fisik hanya ketika dilihat oleh orang tua atau guru.", isCorrect: false, feedback: "Nifak (munafik)! Beribadah demi pandangan manusia merusak tauhid." },
+                    { text: "Meyakini adanya takdir buruk saja untuk dijadikan alasan bermalas-malasan menjalani hidup.", isCorrect: false, feedback: "Salah besar. Iman kepada takdir melahirkan semangat perjuangan hidup yang tinggi." }
+                ]
+            },
+            // 21. Matching 1 (Cabang Iman vs SMK)
+            {
+                type: "matching",
+                category: "Korelasi Cabang Iman",
+                categoryLabel: "Mencocokkan Pilar Iman",
+                question: "Hubungkan dengan tepat konsep pilar keimanan (Syua'bul Iman) sebelah kiri dengan implementasi kontekstual keahlian produktif siswa SMK Brawijaya di sebelah kanan!",
+                leftItems: [
+                    { id: "M1", text: "Mahabbatullah (Cinta Allah)" },
+                    { id: "M2", text: "Khauf (Takut kepada Allah)" },
+                    { id: "M3", text: "Tawakal (Berserah Diri)" }
+                ],
+                rightItems: [
+                    { matchId: "M2", text: "Siswa TKR tidak memanipulasi kualitas sparepart/oli kendaraan pelanggan meskipun tidak diawasi pemilik bengkel." },
+                    { matchId: "M3", text: "Siswa TPm merancang komponen mesin dengan presisi maksimal, lalu berserah diri atas hasil kelulusan uji sertifikasi BNSP." },
+                    { matchId: "M1", text: "Siswa Multimedia menggunakan bakat desainnya untuk membuat konten dakwah kreatif tanpa meminta bayaran." }
+                ],
+                feedbackSuccess: "Maa Syaa Allah! Pasangan konsep dan implementasi keahlian produktif tercocokkan dengan sempurna!",
+                feedbackError: "Ada kecocokan yang kurang tepat. Hubungkan prinsip teologis dengan integritas keahlian secara benar."
+            },
+            // 22. Matching 2 (Al-Ghazali's fear signs vs Daily implementation)
+            {
+                type: "matching",
+                category: "Tanda Khauf al-Ghazali",
+                categoryLabel: "Mencocokkan Tanda Khauf",
+                question: "Cocokkan tanda rasa takut (Khauf) kepada Allah Swt. menurut Imam al-Ghazali di kolom kiri dengan tindakan nyata sehari-hari di kolom kanan!",
+                leftItems: [
+                    { id: "K1", text: "Menjaga Pandangan Mata" },
+                    { id: "K2", text: "Menjaga Perut (Makanan)" },
+                    { id: "K3", text: "Menjaga Lisan" }
+                ],
+                rightItems: [
+                    { matchId: "K3", text: "Siswa menolak menyebarkan berita bohong (hoaks) atau ghibah di grup chat kelas." },
+                    { matchId: "K1", text: "Siswa segera mengalihkan pandangan saat tidak sengaja muncul gambar vulgar di internet." },
+                    { matchId: "K2", text: "Siswa sangat teliti membeli makanan ringan di kantin dengan memastikan kehalalan bahannya." }
+                ],
+                feedbackSuccess: "Luar biasa! Anda memahami implementasi tanda khauf menurut Imam al-Ghazali secara utuh.",
+                feedbackError: "Beberapa pasangan belum tepat. Ingatlah kaitan panca indra dengan pengawasan Allah Swt."
+            },
+            // 23. Puzzle 1 (Pondasi Perilaku)
+            {
+                type: "puzzle",
+                category: "Syua'bul Iman",
+                categoryLabel: "Puzzle Dalil Akidah",
+                question: "Susunlah potongan kata-kata acak di bawah ini menjadi kesimpulan ayat/dalil penting tentang hakikat iman yang kokoh sesuai dengan Q.S. Ibrahim/14: 24-25!",
+                words: ["melahirkan", "lurus", "sehari-hari", "perilaku", "Akidah", "mulia", "dalam", "yang", "akan", "kehidupan"],
+                correctSequence: ["Akidah", "yang", "lurus", "akan", "melahirkan", "perilaku", "mulia", "dalam", "kehidupan", "sehari-hari"],
+                feedbackSuccess: "Luar biasa! Susunan dalil akidah Anda terstruktur dengan sempurna dan runtut.",
+                feedbackError: "Susunan kata masih keliru. Ingat kembali bahwa akidah yang lurus adalah motor penggerak akhlak mulia."
+            },
+            // 24. Puzzle 2 (Dua Sayap Keseimbangan)
+            {
+                type: "puzzle",
+                category: "Khauf & Raja'",
+                categoryLabel: "Puzzle Sayap Keseimbangan",
+                question: "Susunlah potongan kata acak di bawah ini menjadi untaian kalimat hikmah tentang pentingnya keseimbangan antara rasa takut (Khauf) dan harapan (Raja')!",
+                words: ["Raja'", "bagaikan", "terbang", "dua", "Khauf", "dan", "seimbang", "sayap", "burung", "yang"],
+                correctSequence: ["Khauf", "dan", "Raja'", "bagaikan", "dua", "sayap", "burung", "yang", "terbang", "seimbang"],
+                feedbackSuccess: "Masya Allah! Susunan filosofi dua sayap burung berhasil terangkai secara utuh.",
+                feedbackError: "Susunan masih belum tepat. Ingatlah bahwa khauf dan raja' harus berjalan harmonis layaknya sayap burung."
+            },
+            // 25. MCQ (Khauf - MM Dakwah)
+            {
+                type: "multiple-choice",
+                category: "Khauf",
+                categoryLabel: "Karya Multimedia Halal",
+                question: "Seorang editor video Multimedia (MM) memilih menggunakan musik bebas hak cipta demi menjaga kesucian karya dari barang haram, mengamalkan Q.S. Al-A'raf/7: 157:\n\nوَيُحِلُّ لَهُمُ الطَّيِّبَاتِ وَيُحَرِّمُ عَلَيْهِمُ الْخَبَائِثَ\nArtinya: '...dan yang menghalalkan segala yang baik bagi mereka dan mengharamkan segala yang buruk bagi mereka...'. Sikap ini adalah bentuk khauf karena...",
+                options: [
+                    { text: "Menyadari bahwa menggunakan karya orang lain tanpa izin (membajak) adalah pelanggaran hak milik yang dilarang agama Islam.", isCorrect: true, feedback: "Tepat sekali! Integritas hak cipta adalah bagian dari muamalah yang bersih dan berkah." },
+                    { text: "Takut kecepatan rendering komputernya menjadi lambat akibat file bajakan.", isCorrect: false, feedback: "Salah. Hambatan teknis hardware tidak berkaitan langsung dengan prinsip syar'i." },
+                    { text: "Menghindari tagihan pajak internet dari server penyedia musik luar negeri.", isCorrect: false, feedback: "Salah. Ini tidak ada hubungannya dengan perpajakan internet." },
+                    { text: "Ingin dipuji sebagai kreator video paling hemat anggaran oleh kepala sekolah.", isCorrect: false, feedback: "Keliru. Motivasi utama khauf adalah mencari keridhaan Allah Swt., bukan pujian mahluk." },
+                    { text: "Cemas file video hasil editannya ditolak oleh platform YouTube karena terkena klaim hak cipta.", isCorrect: false, feedback: "Ini dampak teknis algoritma platform, bukan dorongan spiritual rasa takut kepada Allah." }
+                ]
+            },
+            // 26. MCQ (Khauf - TPm Kejujuran)
+            {
+                type: "multiple-choice",
+                category: "Khauf",
+                categoryLabel: "Amanah Bahan Praktik",
+                question: "Siswa Teknik Pemesinan (TPm) mengembalikan sisa bahan logam mulia praktikum ke lemari inventaris, mematuhi Q.S. An-Nisa'/4: 58:\n\nإِنَّ اللَّهَ يَأْمُرُكُمْ أَن تُؤَدُّوا الْأَمَانَاتِ إِلَىٰ أَهْلِهَا\nArtinya: 'Sungguh, Allah menyuruhmu menyampaikan amanat kepada yang berhak menerimanya...'. Alasan tindakan ini adalah...",
+                options: [
+                    { text: "Rasa takut (Khauf) kepada Allah Swt., karena menyadari mengambil barang milik sekolah tanpa izin adalah tindakan khianat dan mencuri.", isCorrect: true, feedback: "Hebat! Rasa takut akan pengawasan Allah Swt. mengalahkan godaan materi materi di depan mata." },
+                    { text: "Khawatir tasnya menjadi berat karena membawa bongkahan logam kuningan pulang ke rumah.", isCorrect: false, feedback: "Kurang tepat. Alasan kenyamanan fisik tidak bernilai ibadah." },
+                    { text: "Takut ketahuan satpam sekolah saat dilakukan razia tas di gerbang depan pintu masuk.", isCorrect: false, feedback: "Kurang tepat. Menghindari razia satpam adalah takut kepada makhluk, bukan khauf sejati." },
+                    { text: "Ingin mendapat poin tambahan kejujuran di buku catatan kepribadian BK.", isCorrect: false, feedback: "Kurang tepat. Beramal demi poin BK bernilai riya' jika tidak dibarengi keikhlasan karena Allah Swt." },
+                    { text: "Menganggap bahan kuningan tersebut terlalu kotor dan berkarat untuk disimpan sendiri.", isCorrect: false, feedback: "Salah. Kuningan adalah logam berharga tinggi." }
+                ]
+            },
+            // 27. MCQ (Khauf - TAV K3 Tegangan)
+            {
+                type: "multiple-choice",
+                category: "Khauf",
+                categoryLabel: "Disiplin Keselamatan",
+                question: "Seorang siswa TAV mengenakan gelang antistatis dan alas kaki karet saat melakukan servis catu daya bertegangan tinggi. Disiplin K3 ini bernilai ibadah jika bersandar pada Q.S. Al-An'am/6: 162:\n\nقُلْ إِنَّ صَلَاتِي وَنُسُكِي وَمَحْيَايَ وَمَمَاتِي لِلَّهِ رَبِّ الْعَالَمِينَ\nArtinya: 'Katakanlah (Muhammad), Sesungguhnya shalatku, ibadahku, hidupku dan matiku hanyalah untuk Allah, Tuhan semesta alam.' Bagaimana penjelasannya?",
+                options: [
+                    { text: "Diniatkan sebagai ikhtiar menjaga keselamatan raga dari bahaya sengatan listrik, karena menyadari fisik adalah titipan Allah Swt. yang wajib dijaga.", isCorrect: true, feedback: "Luar biasa! Disiplin teknik yang dipadukan dengan niat ibadah akan melahirkan pahala ketaatan." },
+                    { text: "Hanya dilakukan agar terhindar dari denda ganti rugi komponen bengkel yang rusak.", isCorrect: false, feedback: "Kurang tepat. Niat materi murni meniadakan nilai ibadah di sisi Allah Swt." },
+                    { text: "Mengikuti instruksi guru demi mendapatkan sanjungan sebagai siswa paling tertib.", isCorrect: false, feedback: "Riya'! Mengharap pujian guru merusak keikhlasan ibadah." },
+                    { text: "Merasa dirinya pengecut jika tidak memakai pengaman keselamatan kerja di bengkel.", isCorrect: false, feedback: "Salah. Mematuhi K3 adalah tanda kecerdasan kerja, bukan kepengecutan." },
+                    { text: "Ingin terlihat keren layaknya teknisi profesional di pabrik-pabrik manufaktur besar.", isCorrect: false, feedback: "Salah. Ini dorongan kesombongan penampilan fisik semata." }
+                ]
+            },
+            // 28. MCQ (Khauf - TKR Edukasi Jujur)
+            {
+                type: "multiple-choice",
+                category: "Khauf",
+                categoryLabel: "Amanah Pelayanan Jasa",
+                question: "Siswa TKR menyampaikan secara jujur bahwa kampas rem pelanggan masih layak pakai dan hanya perlu dibersihkan, mengamalkan prinsip Q.S. Al-Ahzab/33: 70:\n\nيَا أَيُّهَا الَّذِينَ آمَنُوا اتَّقُوا اللَّهَ وَقُولُوا قَوْلًا سَدِيدًا\nArtinya: 'Wahai orang-orang yang beriman! Bertakwalah kamu kepada Allah dan ucapkanlah perkataan yang benar.' Sikap jujur ini mencerminkan...",
+                options: [
+                    { text: "Sifat Khauf yang mencegahnya memakan harta batil hasil kebohongan pelayanan jasa.", isCorrect: true, feedback: "Sempurna! Kejujuran profesional adalah manifestasi akidah lurus dalam muamalah." },
+                    { text: "Malas membongkar kampas rem baru yang tersimpan rapat di dalam gudang suku cadang.", isCorrect: false, feedback: "Salah. Kemalasan bekerja adalah hal buruk yang dilarang." },
+                    { text: "Khawatir dituduh merusak komponen lain oleh pemilik mobil yang bersikap galak.", isCorrect: false, feedback: "Kurang tepat. Takut tuduhan manusia bukan landasan khauf sejati." },
+                    { text: "Hanya ingin mempercepat waktu kerja agar bisa segera istirahat makan siang.", isCorrect: false, feedback: "Salah. Mempercepat kerja demi santai dapat menurunkan kualitas keselamatan rem kendaraan." },
+                    { text: "Perintah kepala bengkel agar menghemat stok kampas rem yang tersisa sedikit.", isCorrect: false, feedback: "Kurang tepat. Kebijakan manajemen bukan landasan murni iman individu." }
+                ]
+            },
+            // 29. Matching 3 (Trilogi Iman)
+            {
+                type: "matching",
+                category: "Tiga Dimensi Iman",
+                categoryLabel: "Mencocokkan Dimensi Iman",
+                question: "Cocokkan tiga dimensi keimanan yang utuh di kolom kiri dengan contoh nyata tindakannya di kolom kanan!",
+                leftItems: [
+                    { id: "D1", text: "Ma'rifatun bil qalbi (Hati)" },
+                    { id: "D2", text: "Iqrarun bil lisan (Lisan)" },
+                    { id: "D3", text: "'Amalun bil arkan (Perbuatan)" }
+                ],
+                rightItems: [
+                    { matchId: "D2", text: "Melafalkan kalimat tauhid Lailahaillallah dan bershalawat atas nabi." },
+                    { matchId: "D3", text: "Melaksanakan ibadah shalat fardhu dan menyingkirkan paku di jalan raya." },
+                    { matchId: "D1", text: "Meyakini tanpa ragu bahwa Allah Swt. Maha Adil atas semua takdir hidup." }
+                ],
+                feedbackSuccess: "Masya Allah! Anda berhasil mengorelasikan tiga dimensi keimanan secara komprehensif.",
+                feedbackError: "Pasangan belum tepat. Ingatlah kaitan erat antara keyakinan, ucapan lisan, dan amal tindakan."
+            },
+            // 30. Puzzle 3 (Hakikat Tawakal)
+            {
+                type: "puzzle",
+                category: "Tawakal",
+                categoryLabel: "Puzzle Esensi Tawakal",
+                question: "Susunlah potongan kata acak di bawah ini menjadi kalimat hikmah yang menjelaskan hakikat tawakal sejati seorang muslim!",
+                words: ["berikhtiar", "Allah", "Tawakal", "kepada", "dengan", "adalah", "lalu", "maksimal", "sejati", "berserah diri"],
+                correctSequence: ["Tawakal", "sejati", "adalah", "berikhtiar", "dengan", "maksimal", "lalu", "berserah diri", "kepada", "Allah"],
+                feedbackSuccess: "Luar biasa! Anda sukses merangkai hakikat esensi tawakal yang lurus dan seimbang.",
+                feedbackError: "Susunan masih keliru. Ingatlah bahwa ikhtiar yang sungguh-sungguh selalu mendahului kepasrahan."
+            }
+        ];
+
+        // SESSION STATE
+        let gameMissions = []; // Menyimpan soal yang diacak untuk sesi aktif
+        let currentStudent = { name: '', grade: '', major: '', score: 0, answers: [], timestamp: '' };
+        let currentQuestionIndex = 0;
+        let scoreAccumulator = 0; // Menyimpan hitungan soal yang dijawab benar
+        let chartInstance = null;
+
+        // Pencocokan matching
+        let selectedLeftId = null;
+        let currentMatches = {};
+
+        // Puzzle state
+        let puzzleSequence = [];
+
+        // ALGORITMA PENGACAKAN (Fisher-Yates Shuffle)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // DEPLOYMENT FLOW
+        window.onload = function() {
+            loadLeaderboard();
+            const db = getDatabase();
+            if (db.length === 0) {
+                const sampleData = [
+                    { name: 'Aris Setiawan', grade: 'X', major: 'TAV', score: 100, timestamp: new Date(Date.now() - 3600000).toLocaleString() },
+                    { name: 'Fikri Handoko', grade: 'XI', major: 'TKR', score: 86, timestamp: new Date(Date.now() - 7200000).toLocaleString() },
+                    { name: 'Novi Fitriani', grade: 'XII', major: 'MM', score: 66, timestamp: new Date(Date.now() - 10800000).toLocaleString() },
+                ];
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(sampleData));
+                loadLeaderboard();
+            }
+        };
+
+        function switchRole(role) {
+            document.getElementById('section-student').classList.add('hidden');
+            document.getElementById('section-admin').classList.add('hidden');
+            
+            document.getElementById('btn-to-student').classList.remove('bg-amber-500', 'text-emerald-950');
+            document.getElementById('btn-to-student').classList.add('bg-emerald-800', 'text-white');
+            document.getElementById('btn-to-admin').classList.remove('bg-emerald-800', 'text-white');
+            document.getElementById('btn-to-admin').classList.add('bg-amber-500', 'text-emerald-950');
+
+            if (role === 'student') {
+                document.getElementById('section-student').classList.remove('hidden');
+                document.getElementById('btn-to-student').classList.add('bg-amber-500', 'text-emerald-950');
+            } else if (role === 'admin') {
+                document.getElementById('section-admin').classList.remove('hidden');
+                document.getElementById('btn-to-admin').classList.add('bg-amber-500', 'text-emerald-950');
+                loadAdminDashboard();
+            }
+        }
+
+        // GAMEPLAY SISTEM EVALUASI SISWA
+        function startEvaluation() {
+            const nameInput = document.getElementById('student-name').value.trim();
+            const grade = document.getElementById('student-grade').value;
+            const major = document.getElementById('student-major').value;
+
+            if (!nameInput) {
+                showAlert('Peringatan', 'Silakan masukkan nama lengkap Anda terlebih dahulu sebelum memulai evaluasi.', 'warning');
+                return;
+            }
+
+            // ACK SOAL & OPSINYA SECARA MANDIRI UNTUK TIAP PESERTA
+            gameMissions = shuffleArray(rawMissions.map(mission => {
+                let copied = { ...mission };
+                if (copied.type === "multiple-choice" && copied.options) {
+                    copied.options = shuffleArray([...copied.options]);
+                }
+                return copied;
+            }));
+
+            currentStudent = {
+                name: nameInput,
+                grade: grade,
+                major: major,
+                score: 0,
+                answers: [],
+                timestamp: new Date().toLocaleString()
+            };
+
+            currentQuestionIndex = 0;
+            scoreAccumulator = 0;
+
+            document.getElementById('student-welcome').classList.add('hidden');
+            document.getElementById('student-game').classList.remove('hidden');
+            document.getElementById('game-total-questions').innerText = gameMissions.length;
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (currentQuestionIndex < gameMissions.length) {
+                const mission = gameMissions[currentQuestionIndex];
+                
+                // Perbarui visual Header & Status bar
+                document.getElementById('badge-materi').innerText = mission.categoryLabel;
+                document.getElementById('student-info-tag').innerText = `${currentStudent.name} (${currentStudent.grade} ${currentStudent.major})`;
+                document.getElementById('game-live-score').innerText = scoreAccumulator;
+                
+                const percent = (currentQuestionIndex / gameMissions.length) * 100;
+                document.getElementById('game-progress').style.width = percent + '%';
+                
+                document.getElementById('game-question-num').innerText = currentQuestionIndex + 1;
+
+                // Memisahkan teks naskah biasa dan teks Ayat Arab dengan Amiri Font (RTL)
+                const scenarioContainer = document.getElementById('game-scenario-container');
+                scenarioContainer.innerHTML = '';
+                
+                const lines = mission.question.split('\n');
+                lines.forEach(line => {
+                    const p = document.createElement('p');
+                    if (/[\u0600-\u06FF]/.test(line)) {
+                        p.className = "text-xl md:text-2xl font-bold text-emerald-950 text-right my-3 arabic-font leading-loose";
+                        p.dir = "rtl";
+                    } else {
+                        p.className = "text-sm md:text-base text-slate-700 leading-relaxed font-semibold";
+                    }
+                    p.innerText = line;
+                    scenarioContainer.appendChild(p);
+                });
+
+                const container = document.getElementById('game-content-container');
+                container.innerHTML = '';
+
+                if (mission.type === "multiple-choice") {
+                    document.getElementById('game-question-type-label').innerText = "Pilihan Ganda";
+                    renderMultipleChoice(mission, container);
+                } else if (mission.type === "matching") {
+                    document.getElementById('game-question-type-label').innerText = "Mencocokkan";
+                    renderMatching(mission, container);
+                } else if (mission.type === "puzzle") {
+                    document.getElementById('game-question-type-label').innerText = "Puzzle Dalil";
+                    renderPuzzle(mission, container);
+                }
+            } else {
+                finishEvaluation();
+            }
+        }
+
+        // RENDER 1: MCQ DENGAN OPSI PILIHAN YANG SUDAH DIACAK
+        function renderMultipleChoice(mission, container) {
+            const grid = document.createElement('div');
+            grid.className = "space-y-3";
+
+            const alphabet = ['A', 'B', 'C', 'D', 'E'];
+
+            mission.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 border border-slate-200 p-4 rounded-xl transition-all duration-200 flex items-start gap-3 group relative overflow-hidden";
+                btn.innerHTML = `
+                    <span class="flex items-center justify-center bg-white text-emerald-800 font-extrabold border border-slate-200 group-hover:bg-emerald-600 group-hover:text-white rounded-lg h-8 w-8 shrink-0 text-sm transition-colors duration-150 shadow-sm">${alphabet[idx]}</span>
+                    <span class="text-sm md:text-base font-semibold text-slate-700 leading-relaxed group-hover:text-emerald-900">${opt.text}</span>
+                `;
+                btn.onclick = () => selectOption(opt);
+                grid.appendChild(btn);
+            });
+
+            container.appendChild(grid);
+        }
+
+        function selectOption(option) {
+            let pointsGained = 0;
+            if (option.isCorrect) {
+                pointsGained = 1; 
+                playSound('correct');
+                confetti({ particleCount: 30, spread: 50, origin: { y: 0.8 } });
+                showAlert('Benar!', option.feedback, 'success');
+            } else {
+                pointsGained = 0;
+                playSound('wrong');
+                showAlert('Evaluasi', option.feedback, 'error');
+            }
+
+            scoreAccumulator += pointsGained;
+            currentStudent.answers.push(pointsGained);
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        // RENDER 2: MATCHING (MENCOCOKKAN)
+        function renderMatching(mission, container) {
+            selectedLeftId = null;
+            currentMatches = {};
+
+            const wrap = document.createElement('div');
+            wrap.className = "space-y-6";
+
+            const columnsGrid = document.createElement('div');
+            columnsGrid.className = "grid grid-cols-1 md:grid-cols-2 gap-6";
+
+            // Kolom Kiri: Konsep
+            const leftCol = document.createElement('div');
+            leftCol.className = "space-y-3";
+            leftCol.innerHTML = `<h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2"><i class="fa-solid fa-brain"></i> Konsep Teologis</h3>`;
+            
+            mission.leftItems.forEach(item => {
+                const div = document.createElement('div');
+                div.id = `match-left-${item.id}`;
+                div.className = "p-4 border-2 border-slate-200 bg-slate-50 rounded-xl cursor-pointer hover:border-emerald-300 hover:bg-emerald-50/30 transition-all font-bold text-sm text-slate-700 flex justify-between items-center";
+                div.innerHTML = `<span>${item.text}</span><i class="fa-solid fa-circle-dot text-slate-300"></i>`;
+                div.onclick = () => selectLeftMatchingItem(item.id);
+                leftCol.appendChild(div);
+            });
+
+            // Kolom Kanan: Skenario Praktik SMK
+            const rightCol = document.createElement('div');
+            rightCol.className = "space-y-3";
+            rightCol.innerHTML = `<h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2"><i class="fa-solid fa-graduation-cap"></i> Penerapan Produktif SMK</h3>`;
+            
+            const rightShuffled = shuffleArray([...mission.rightItems]);
+
+            rightShuffled.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.id = `match-right-idx-${index}`;
+                div.className = "p-4 border border-slate-200 bg-slate-50 rounded-xl cursor-pointer hover:border-emerald-300 hover:bg-emerald-50/30 transition-all text-xs font-semibold text-slate-600 leading-relaxed";
+                div.innerText = item.text;
+                div.onclick = () => selectRightMatchingItem(item.matchId, `match-right-idx-${index}`);
+                rightCol.appendChild(div);
+            });
+
+            columnsGrid.appendChild(leftCol);
+            columnsGrid.appendChild(rightCol);
+            wrap.appendChild(columnsGrid);
+
+            const actionDiv = document.createElement('div');
+            actionDiv.className = "flex justify-end";
+            const confirmBtn = document.createElement('button');
+            confirmBtn.className = "bg-emerald-800 hover:bg-emerald-950 text-white font-bold px-6 py-3 rounded-xl shadow-lg transition-all text-sm flex items-center gap-2";
+            confirmBtn.innerHTML = `Verifikasi Pasangan <i class="fa-solid fa-circle-check"></i>`;
+            confirmBtn.onclick = () => evaluateMatchingResult(mission);
+            actionDiv.appendChild(confirmBtn);
+            wrap.appendChild(actionDiv);
+
+            container.appendChild(wrap);
+        }
+
+        function selectLeftMatchingItem(leftId) {
+            if (selectedLeftId) {
+                const prev = document.getElementById(`match-left-${selectedLeftId}`);
+                if (prev) {
+                    prev.classList.remove('border-amber-500', 'bg-amber-50/50');
+                    prev.classList.add('border-slate-200', 'bg-slate-50');
+                }
+            }
+            selectedLeftId = leftId;
+            const current = document.getElementById(`match-left-${leftId}`);
+            current.classList.remove('border-slate-200', 'bg-slate-50');
+            current.classList.add('border-amber-500', 'bg-amber-50/50');
+            playSound('correct');
+        }
+
+        function selectRightMatchingItem(matchId, elementId) {
+            if (!selectedLeftId) {
+                showAlert('Info', 'Pilih salah satu konsep teologis di kolom kiri terlebih dahulu.', 'warning');
+                return;
+            }
+
+            currentMatches[selectedLeftId] = { matchId: matchId, elementId: elementId };
+
+            const rightElem = document.getElementById(elementId);
+            rightElem.classList.remove('bg-slate-50', 'border-slate-200');
+            rightElem.classList.add('bg-emerald-50', 'border-emerald-400', 'text-emerald-950');
+
+            const leftElem = document.getElementById(`match-left-${selectedLeftId}`);
+            leftElem.innerHTML = `<span>${leftElem.innerText}</span><i class="fa-solid fa-circle-check text-emerald-600"></i>`;
+            leftElem.classList.remove('border-amber-500', 'bg-amber-50/50');
+            leftElem.classList.add('border-emerald-400', 'bg-emerald-50/50');
+
+            selectedLeftId = null;
+            playSound('correct');
+        }
+
+        function evaluateMatchingResult(mission) {
+            let correctCount = 0;
+            const totalPairs = mission.leftItems.length;
+
+            mission.leftItems.forEach(left => {
+                const match = currentMatches[left.id];
+                if (match && match.matchId === left.id) {
+                    correctCount++;
+                }
+            });
+
+            let pointsGained = 0;
+            if (correctCount === totalPairs) {
+                pointsGained = 1;
+                playSound('correct');
+                confetti({ particleCount: 30, spread: 50, origin: { y: 0.8 } });
+                showAlert('Masya Allah!', mission.feedbackSuccess, 'success');
+            } else {
+                pointsGained = 0;
+                playSound('wrong');
+                showAlert('Evaluasi', `${mission.feedbackError} (Hanya berhasil memasangkan ${correctCount} dari ${totalPairs} pasangan secara benar)`, 'error');
+            }
+
+            scoreAccumulator += pointsGained;
+            currentStudent.answers.push(pointsGained);
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        // RENDER 3: PUZZLE SUSUN AYAT
+        function renderPuzzle(mission, container) {
+            puzzleSequence = [];
+
+            const wrap = document.createElement('div');
+            wrap.className = "space-y-6";
+
+            const slotsArea = document.createElement('div');
+            slotsArea.id = "puzzle-slots";
+            slotsArea.className = "min-h-[80px] p-4 bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl flex flex-wrap gap-2 items-center justify-center text-sm font-bold text-slate-400";
+            slotsArea.innerText = "Klik kata-kata di bawah untuk menyusun kalimat di sini...";
+            wrap.appendChild(slotsArea);
+
+            const bankArea = document.createElement('div');
+            bankArea.className = "p-4 bg-emerald-50/30 rounded-2xl border border-emerald-100 flex flex-wrap gap-2.5 justify-center";
+
+            const shuffledWords = shuffleArray(mission.words.map((w, idx) => ({ word: w, idx: idx })));
+
+            shuffledWords.forEach((item) => {
+                const btn = document.createElement('button');
+                btn.id = `puzzle-word-${item.idx}`;
+                btn.className = "bg-white hover:bg-emerald-50 hover:border-emerald-300 border border-slate-200 px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 transition-all shadow-sm active:scale-95";
+                btn.innerText = item.word;
+                btn.onclick = () => handlePuzzleWordClick(item.word, `puzzle-word-${item.idx}`);
+                bankArea.appendChild(btn);
+            });
+            wrap.appendChild(bankArea);
+
+            const actions = document.createElement('div');
+            actions.className = "flex justify-between items-center";
+            
+            const resetBtn = document.createElement('button');
+            resetBtn.className = "text-rose-600 hover:text-rose-800 text-sm font-bold flex items-center gap-1.5 transition-colors";
+            resetBtn.innerHTML = `<i class="fa-solid fa-arrow-rotate-left"></i> Reset Susunan`;
+            resetBtn.onclick = () => {
+                playSound('wrong');
+                renderPuzzle(mission, container);
+            };
+
+            const checkBtn = document.createElement('button');
+            checkBtn.className = "bg-emerald-800 hover:bg-emerald-950 text-white font-bold px-6 py-3 rounded-xl shadow-lg transition-all text-sm flex items-center gap-2";
+            checkBtn.innerHTML = `Verifikasi Susunan <i class="fa-solid fa-square-check"></i>`;
+            checkBtn.onclick = () => evaluatePuzzleResult(mission);
+
+            actions.appendChild(resetBtn);
+            actions.appendChild(checkBtn);
+            wrap.appendChild(actions);
+
+            container.appendChild(wrap);
+        }
+
+        function handlePuzzleWordClick(word, elementId) {
+            const wordBtn = document.getElementById(elementId);
+            if (wordBtn.disabled) return;
+
+            wordBtn.disabled = true;
+            wordBtn.classList.remove('bg-white', 'text-slate-700');
+            wordBtn.classList.add('bg-slate-200', 'text-slate-400', 'border-slate-100');
+
+            const slots = document.getElementById('puzzle-slots');
+            if (puzzleSequence.length === 0) {
+                slots.innerHTML = '';
+                slots.classList.remove('text-slate-400', 'justify-center');
+                slots.classList.add('text-slate-800', 'justify-start');
+            }
+
+            puzzleSequence.push(word);
+
+            const displayWord = document.createElement('span');
+            displayWord.className = "bg-emerald-800 text-white font-bold px-3 py-1.5 rounded-lg text-sm shadow-sm animate-scale-up";
+            displayWord.innerText = word;
+            slots.appendChild(displayWord);
+            playSound('correct');
+        }
+
+        function evaluatePuzzleResult(mission) {
+            const correctStr = mission.correctSequence.join(" ");
+            const studentStr = puzzleSequence.join(" ");
+
+            let pointsGained = 0;
+            if (correctStr === studentStr) {
+                pointsGained = 1;
+                playSound('correct');
+                confetti({ particleCount: 30, spread: 50, origin: { y: 0.8 } });
+                showAlert('Masya Allah!', mission.feedbackSuccess, 'success');
+            } else {
+                pointsGained = 0;
+                playSound('wrong');
+                showAlert('Evaluasi', mission.feedbackError, 'error');
+            }
+
+            scoreAccumulator += pointsGained;
+            currentStudent.answers.push(pointsGained);
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        // EVALUASI SELESAI & VALIDASI KELULUSAN (KKM 80)
+        function finishEvaluation() {
+            playSound('complete');
+            
+            // Konversi perolehan benar menjadi persentase nilai akhir (0-100)
+            let finalPercentage = Math.round((scoreAccumulator / gameMissions.length) * 100);
+            currentStudent.score = finalPercentage;
+            
+            saveToDatabase(currentStudent);
+
+            document.getElementById('student-game').classList.add('hidden');
+            document.getElementById('student-end').classList.remove('hidden');
+
+            document.getElementById('result-score').innerText = finalPercentage;
+            
+            const badgeEl = document.getElementById('result-badge');
+            const btnPrint = document.getElementById('btn-print-certificate');
+            const remedialNotice = document.getElementById('remedial-notice');
+            const certVerifiedBlock = document.getElementById('certificate-verified-content');
+            const printBlockedMsg = document.getElementById('print-blocked-message');
+            
+            let title = "";
+            let desc = "";
+
+            if (finalPercentage >= 80) {
+                // STATUS LULUS KKM
+                title = "Lulus - Mukmin Sejati 🏆";
+                desc = "Luar biasa! Pemahaman Syua'bul Iman Anda sangat kokoh. Anda dinyatakan lulus kualifikasi KKM dengan predikat sangat baik dan berhak mencetak sertifikat penghargaan.";
+                badgeEl.className = "font-bold text-xs px-3.5 py-1.5 rounded-full uppercase border inline-block bg-emerald-100 text-emerald-800 border-emerald-200";
+                badgeEl.innerHTML = '<i class="fa-solid fa-circle-check"></i> Lulus KKM';
+                
+                // Buka proteksi sertifikat
+                btnPrint.classList.remove('hidden');
+                remedialNotice.classList.add('hidden');
+                certVerifiedBlock.classList.remove('hidden');
+                printBlockedMsg.classList.add('hidden');
+
+                confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
+            } else {
+                // STATUS REMEDIAL (< 80)
+                title = "Belum Lulus - Butuh Bimbingan 📖";
+                desc = "Maaf, skor Anda belum memenuhi batas minimal kelulusan (KKM: 80). Iman memerlukan proses belajar dan pembiasaan. Silakan ulangi evaluasi untuk memperbaiki nilai.";
+                badgeEl.className = "font-bold text-xs px-3.5 py-1.5 rounded-full uppercase border inline-block bg-rose-100 text-rose-800 border-rose-200";
+                badgeEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Belum Lulus';
+
+                // Kunci tombol cetak dan sembunyikan lembar sertifikat
+                btnPrint.classList.add('hidden');
+                remedialNotice.classList.remove('hidden');
+                certVerifiedBlock.classList.add('hidden');
+                printBlockedMsg.classList.remove('hidden');
+            }
+
+            document.getElementById('result-title').innerText = title;
+            document.getElementById('result-desc').innerText = desc;
+
+            // Mengisi lembar cetak piagam kelulusan
+            document.getElementById('cert-student-name').innerText = currentStudent.name.toUpperCase();
+            document.getElementById('cert-student-class').innerText = currentStudent.grade;
+            document.getElementById('cert-student-major').innerText = majorLabels[currentStudent.major];
+            document.getElementById('cert-student-score').innerText = `${finalPercentage} / 100`;
+            document.getElementById('cert-date').innerText = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+            loadLeaderboard();
+        }
+
+        function restartEvaluation() {
+            document.getElementById('student-end').classList.add('hidden');
+            document.getElementById('student-welcome').classList.remove('hidden');
+            document.getElementById('student-name').value = '';
+        }
+
+        // SISTEM DATABASE & LEADERBOARD
+        function loadLeaderboard() {
+            const listContainer = document.getElementById('leaderboard-list');
+            listContainer.innerHTML = '';
+
+            const db = getDatabase();
+            const sorted = [...db].sort((a, b) => b.score - a.score);
+
+            if (sorted.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="text-center py-8 text-slate-400">
+                        <i class="fa-solid fa-hourglass-empty text-3xl mb-2"></i>
+                        <p class="text-xs font-semibold">Belum ada data evaluasi terkumpul.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            sorted.slice(0, 10).forEach((student, index) => {
+                let badgeStyle = "bg-slate-100 text-slate-700";
+                let emoji = `<span class="text-sm font-bold text-slate-500">#${index+1}</span>`;
+                if (index === 0) {
+                    badgeStyle = "bg-amber-100 text-amber-800 border-amber-200 border";
+                    emoji = "👑";
+                } else if (index === 1) {
+                    badgeStyle = "bg-slate-200 text-slate-800";
+                    emoji = "🥈";
+                } else if (index === 2) {
+                    badgeStyle = "bg-amber-50 text-amber-700";
+                    emoji = "🥉";
+                }
+
+                const statusTag = student.score >= 80 ? '<span class="text-[9px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">Lulus</span>' : '<span class="text-[9px] bg-rose-100 text-rose-800 px-1.5 py-0.5 rounded font-bold">Remedial</span>';
+
+                const item = document.createElement('div');
+                item.className = "flex items-center justify-between p-3.5 rounded-xl border border-slate-100 bg-slate-50/50 hover:bg-slate-50 transition-all";
+                item.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm ${badgeStyle}">${emoji}</div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="block font-bold text-slate-800 text-sm leading-tight">${student.name}</span>
+                                ${statusTag}
+                            </div>
+                            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wide">${student.grade} - ${majorLabels[student.major] || student.major}</span>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-sm font-black text-emerald-800 flex items-center gap-1 justify-end"><i class="fa-solid fa-star text-amber-400 text-xs"></i> ${student.score}</span>
+                        <span class="text-[9px] text-slate-400 font-medium">${student.timestamp.split(',')[0]}</span>
+                    </div>
+                `;
+                listContainer.appendChild(item);
+            });
+        }
+
+        // KONTROL DASHBOARD GURU
+        function openAdminAccessModal() {
+            document.getElementById('modal-passcode').classList.remove('hidden');
+            document.getElementById('admin-passcode-input').focus();
+        }
+
+        function closeAdminAccessModal() {
+            document.getElementById('modal-passcode').classList.add('hidden');
+            document.getElementById('admin-passcode-input').value = '';
+        }
+
+        function verifyAdminPasscode() {
+            const input = document.getElementById('admin-passcode-input').value;
+            // Sandi Guru diubah menjadi "Arza" (Sensitif huruf besar/kecil)
+            if (input === 'Arza' || input === 'arza') {
+                closeAdminAccessModal();
+                switchRole('admin');
+            } else {
+                showAlert('Akses Ditolak', 'Sandi akses guru salah. Silakan coba kembali.', 'error');
+            }
+        }
+
+        function loadAdminDashboard() {
+            const db = getDatabase();
+            
+            const total = db.length;
+            document.getElementById('admin-stat-total').innerText = total;
+
+            let avg = 0;
+            let highest = 0;
+            let cntSejati = 0; // Lulus KKM (>= 80)
+            let cntSedang = 0;  // Belum Lulus (< 80)
+
+            if (total > 0) {
+                const sum = db.reduce((acc, curr) => acc + curr.score, 0);
+                avg = Math.round(sum / total);
+                highest = Math.max(...db.map(s => s.score));
+
+                db.forEach(s => {
+                    if (s.score >= 80) cntSejati++;
+                    else cntSedang++;
+                });
+            }
+
+            document.getElementById('admin-stat-avg').innerText = avg;
+            document.getElementById('admin-stat-highest').innerText = highest;
+            document.getElementById('admin-stat-best-cat').innerText = (avg >= 85) ? "Mahabbatullah" : "Tawakal";
+
+            document.getElementById('label-cnt-sejati').innerText = cntSejati;
+            document.getElementById('label-cnt-sedang').innerText = cntSedang;
+
+            renderDashboardChart(cntSejati, cntSedang);
+            filterAdminTable();
+        }
+
+        function renderDashboardChart(sejati, sedang) {
+            const ctx = document.getElementById('chart-scores').getContext('2d');
+            
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Lulus KKM (>= 80)', 'Belum Lulus (< 80)'],
+                    datasets: [{
+                        data: [sejati, sedang],
+                        backgroundColor: ['#047857', '#f43f5e'],
+                        borderColor: ['#ffffff', '#ffffff'],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
+
+        function filterAdminTable() {
+            const db = getDatabase();
+            const searchText = document.getElementById('filter-search').value.toLowerCase();
+            const filterGrade = document.getElementById('filter-grade').value;
+            const filterMajor = document.getElementById('filter-major').value;
+
+            const tbody = document.getElementById('admin-table-body');
+            tbody.innerHTML = '';
+
+            const filteredData = db.filter(student => {
+                const matchSearch = student.name.toLowerCase().includes(searchText);
+                const matchGrade = filterGrade ? (student.grade === filterGrade) : true;
+                const matchMajor = filterMajor ? (student.major === filterMajor) : true;
+                return matchSearch && matchGrade && matchMajor;
+            });
+
+            if (filteredData.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="p-6 text-center text-slate-400">Tidak ada data evaluasi cocok.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            filteredData.forEach((student, index) => {
+                let badgeClass = "bg-rose-50 text-rose-700 border-rose-200 border";
+                let statusLabel = "Remedial";
+                if (student.score >= 80) {
+                    badgeClass = "bg-emerald-50 text-emerald-800 border-emerald-200 border";
+                    statusLabel = "Lulus";
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition-colors";
+                tr.innerHTML = `
+                    <td class="p-3 pl-4">
+                        <div>
+                            <span class="block font-bold text-slate-800">${student.name}</span>
+                            <span class="text-[10px] text-slate-400 font-medium">Selesai: ${student.timestamp}</span>
+                        </div>
+                    </td>
+                    <td class="p-3 font-semibold text-slate-500">${student.grade} - ${majorLabels[student.major] || student.major}</td>
+                    <td class="p-3">
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${badgeClass}">${student.score} Poin (${statusLabel})</span>
+                    </td>
+                    <td class="p-3 text-right pr-4">
+                        <button onclick="deleteSingleRecord(${index})" class="text-rose-600 hover:text-rose-800 transition-colors" title="Hapus Nilai"><i class="fa-solid fa-trash-can"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function deleteSingleRecord(simulatedIndex) {
+            let db = getDatabase();
+            db.splice(simulatedIndex, 1);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+            loadAdminDashboard();
+            showAlert('Sistem', 'Satu rekaman data nilai berhasil dihapus.', 'success');
+        }
+
+        function confirmResetData() {
+            document.getElementById('modal-confirm').classList.remove('hidden');
+        }
+
+        function closeConfirm() {
+            document.getElementById('modal-confirm').classList.add('hidden');
+        }
+
+        function executeResetData() {
+            closeConfirm();
+            clearAllRecords();
+            showAlert('Sistem', 'Semua database nilai telah dikosongkan.', 'success');
+        }
+
+        function exportToCSV() {
+            const db = getDatabase();
+            if (db.length === 0) {
+                showAlert('Ekspor Gagal', 'Tidak ada data nilai yang bisa diekspor saat ini.', 'error');
+                return;
+            }
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Nama Lengkap,Kelas,Jurusan,Skor Akhir,Status,Tanggal Evaluasi\n";
+
+            db.forEach(student => {
+                const status = student.score >= 80 ? "Lulus" : "Remedial";
+                const row = `"${student.name}","${student.grade}","${majorLabels[student.major]}",${student.score},"${status}","${student.timestamp}"`;
+                csvContent += row + "\n";
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Rekap_Evaluasi_PAI_SMKBrawijaya_${new Date().toLocaleDateString()}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // NOTIFIKASI DIALOG CUSTOM MODAL
+        function showAlert(title, message, type = 'success') {
+            const modal = document.getElementById('modal-alert');
+            const icon = document.getElementById('alert-icon');
+            const titleEl = document.getElementById('alert-title');
+            const msgEl = document.getElementById('alert-message');
+            const btn = document.getElementById('alert-btn');
+
+            titleEl.innerText = title;
+            msgEl.innerText = message;
+
+            if (type === 'success') {
+                icon.className = "w-12 h-12 rounded-full flex items-center justify-center text-xl mx-auto bg-emerald-100 text-emerald-800";
+                icon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+                btn.className = "w-full bg-emerald-800 hover:bg-emerald-950 text-white font-bold py-3 rounded-xl transition-all text-sm shadow-md";
+            } else if (type === 'warning') {
+                icon.className = "w-12 h-12 rounded-full flex items-center justify-center text-xl mx-auto bg-amber-100 text-amber-800";
+                icon.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+                btn.className = "w-full bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold py-3 rounded-xl transition-all text-sm shadow-md";
+            } else if (type === 'error') {
+                icon.className = "w-12 h-12 rounded-full flex items-center justify-center text-xl mx-auto bg-rose-100 text-rose-800";
+                icon.innerHTML = '<i class="fa-solid fa-circle-xmark"></i>';
+                btn.className = "w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 rounded-xl transition-all text-sm shadow-md";
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeAlert() {
+            document.getElementById('modal-alert').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
